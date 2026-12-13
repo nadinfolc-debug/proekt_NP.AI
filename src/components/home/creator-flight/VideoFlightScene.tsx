@@ -97,7 +97,8 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    if(!reduced&&tracks&&ctx&&orb.current){
     const track=tracks[name],a=anchor(track,bg.currentTime);
     const scale=Math.max(bounds.width/track.width,bounds.height/track.height);
-    const left=bounds.left+(bounds.width-track.width*scale)/2,top=bounds.top+(bounds.height-track.height*scale)/2;
+    // Match the top-aligned cover crop, preserving her head without letterboxing.
+    const left=bounds.left+(bounds.width-track.width*scale)/2,top=bounds.top;
     const handX=left+a.x*track.width*scale,handY=top+a.y*track.height*scale,handR=a.r*track.width*scale*1.16;
     const u=clamp(travel/(h*4)),lift=smooth(.007,.2,u);
     const safeX=w-(mobile?62:130)-Math.max(18,w*.035);
