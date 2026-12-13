@@ -130,7 +130,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
  },[mobile,vertical,reduced]);
  return <>
   <div ref={layer} className="video-flight" aria-hidden="true" data-ready="false" data-background="original">
-   {!import.meta.env.SSR&&<video ref={raw} className="flight-background flight-background--original" src={asset(`${rootPath}${name}-lite.mp4`)+mediaRevision} poster={asset(`${rootPath}${name}-poster.webp`)} muted playsInline loop preload={reduced?"none":"auto"}/>}
+   {!import.meta.env.SSR&&<video ref={raw} className="flight-background flight-background--original" src={asset(`${rootPath}${name}-quality.mp4`)+mediaRevision} poster={asset(`${rootPath}${name}-poster.webp`)} muted playsInline loop preload={reduced?"none":"auto"}/>}
    <picture className="flight-still"><source media="(max-aspect-ratio:1/1)" srcSet={asset(`${rootPath}mobile-poster.webp`)}/><img src={asset(`${rootPath}desktop-poster.webp`)} width={1278} height={720} fetchPriority="high" alt=""/></picture>
   </div>
   {!import.meta.env.SSR&&!reduced?createPortal(<canvas ref={orb} className="flight-orb" aria-hidden="true"/>,document.body):null}
