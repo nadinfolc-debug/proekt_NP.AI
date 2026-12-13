@@ -52,7 +52,7 @@ export function serveSite(req, res, pathname, distDir) {
     if (/^(assets|media)\//.test(relative)) {
       res.writeHead(404, { "Content-Length": 0, "Cache-Control": "no-store" }); res.end(); return true;
     }
-    file = join(root, "index.html");
+    file = existsSync(join(root,"shell.html")) ? join(root,"shell.html") : join(root, "index.html");
   }
   if (!existsSync(file)) return false;
   const original = statSync(file), extension = extname(file);

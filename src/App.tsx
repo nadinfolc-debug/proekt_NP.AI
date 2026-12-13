@@ -1,16 +1,17 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { CookieBanner } from "./components/CookieBanner";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { scrollToSection, type ScrollState } from "./lib/scroll";
-import { FaqPage } from "./pages/FaqPage";
 import { HomePage } from "./pages/HomePage";
-import { AdminPage } from "./pages/AdminPage";
-import { LegalPage } from "./pages/LegalPage";
-import { NotFoundPage } from "./pages/NotFoundPage";
-import { ProjectPage } from "./pages/ProjectPage";
-import { ProjectsPage, VideosRedirect } from "./pages/ProjectsPage";
+const FaqPage=lazy(()=>import("./pages/FaqPage").then(m=>({default:m.FaqPage})));
+const AdminPage=lazy(()=>import("./pages/AdminPage").then(m=>({default:m.AdminPage})));
+const LegalPage=lazy(()=>import("./pages/LegalPage").then(m=>({default:m.LegalPage})));
+const NotFoundPage=lazy(()=>import("./pages/NotFoundPage").then(m=>({default:m.NotFoundPage})));
+const ProjectPage=lazy(()=>import("./pages/ProjectPage").then(m=>({default:m.ProjectPage})));
+const ProjectsPage=lazy(()=>import("./pages/ProjectsPage").then(m=>({default:m.ProjectsPage})));
+const VideosRedirect=lazy(()=>import("./pages/ProjectsPage").then(m=>({default:m.VideosRedirect})));
 
 function forcePageTop() {
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -24,6 +25,7 @@ function ScrollManager() {
   const booted = useRef(false);
   const prevPathname = useRef(location.pathname);
   const handledScrollKey = useRef("");
+  const readingPrerender = useRef(typeof window !== "undefined" && window.scrollY > 0);
 
   useEffect(() => {
     if ("scrollRestoration" in window.history) {
@@ -35,7 +37,7 @@ function ScrollManager() {
       const clean = `${window.location.pathname}${window.location.search}`;
       window.history.replaceState(null, "", clean);
     }
-    forcePageTop();
+    if (!readingPrerender.current) forcePageTop();
 
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) forcePageTop();
@@ -48,6 +50,7 @@ function ScrollManager() {
     // First paint of the app: always show the hero.
     if (!booted.current) {
       booted.current = true;
+      if (readingPrerender.current) return;
       if (location.hash) {
         navigate(
           { pathname: location.pathname, search: location.search, hash: "" },
@@ -105,7 +108,7 @@ function ScrollManager() {
   return null;
 }
 
-function Shell() {
+export function Shell() {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
 
@@ -117,7 +120,7 @@ function Shell() {
       </a>
       {isAdmin ? null : <Header />}
       <main id="main">
-        <Routes>
+        <Suspense fallback={null}><Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:slug" element={<ProjectPage />} />
@@ -128,7 +131,7 @@ function Shell() {
           <Route path="/offer" element={<LegalPage kind="offer" />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        </Routes></Suspense>
       </main>
       <Footer />
       <CookieBanner />

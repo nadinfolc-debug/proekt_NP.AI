@@ -1,4 +1,4 @@
-import portrait from "../../assets/about/portrait.png";
+import portrait from "../../assets/about/portrait.webp";
 import { aboutCopy } from "../../data/site";
 import { asset } from "../../lib/asset";
 import { useSectionId } from "../../lib/useSectionId";

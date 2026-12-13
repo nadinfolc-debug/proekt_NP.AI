@@ -47,6 +47,9 @@ test("public videos support progressive byte requests, caching and safe fallback
     const gzip=await read("/main.js",{"Accept-Encoding":"br;q=0.2, gzip;q=0.8"});assert.equal(gzip.headers["content-encoding"],"gzip");assert.deepEqual(gunzipSync(gzip.body),script);
     const plain=await read("/main.js",{"Accept-Encoding":"gzip;q=0, br;q=0"});assert.equal(plain.headers["content-encoding"],undefined);assert.deepEqual(plain.body,script);
     const spa=await read("/privacy");assert.equal(spa.status,200);assert.equal(spa.headers["cache-control"],"no-cache");
+    writeFileSync(join(directory,"shell.html"),"<!doctype html><title>Application shell</title>");
+    assert.match((await read("/admin")).body.toString(),/Application shell/);
+    assert.match((await read("/")).body.toString(),/<title>Site/);
     assert.equal((await read("/media/missing.mp4")).status,404);
     assert.equal((await read("/%2e%2e/private.txt")).status,404);
   } finally {

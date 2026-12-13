@@ -6,6 +6,7 @@ import "./styles/global.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Не найден корневой элемент");
+root.removeAttribute("data-prerender");
 
 createRoot(root).render(
   <StrictMode>

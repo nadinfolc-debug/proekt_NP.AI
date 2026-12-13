@@ -6,7 +6,7 @@ import "./video-flight.css";
 type Track={width:number;height:number;duration:number;samples:number[][]};
 type Tracks={desktop:Track;mobile:Track};
 const rootPath="media/creator-flight/";
-const mediaRevision="?v=creator-stream-1";
+const mediaRevision="?v=creator-stream-2";
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const smooth=(a:number,b:number,x:number)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -19,9 +19,9 @@ function anchor(track:Track,time:number){
 
 /** Only composites the supplied films. No generated models, geometry or trails. */
 export default function VideoFlightScene({paused}:{paused:boolean}){
- const [mobile,setMobile]=useState(()=>matchMedia("(max-width:860px)").matches);
- const [vertical,setVertical]=useState(()=>matchMedia("(max-aspect-ratio:1/1)").matches);
- const [reduced,setReduced]=useState(()=>matchMedia("(prefers-reduced-motion:reduce)").matches);
+ const [mobile,setMobile]=useState(()=>typeof window!=="undefined"&&matchMedia("(max-width:860px)").matches);
+ const [vertical,setVertical]=useState(()=>typeof window!=="undefined"&&matchMedia("(max-aspect-ratio:1/1)").matches);
+ const [reduced,setReduced]=useState(()=>typeof window!=="undefined"&&matchMedia("(prefers-reduced-motion:reduce)").matches);
  const layer=useRef<HTMLDivElement>(null),raw=useRef<HTMLVideoElement>(null),orb=useRef<HTMLCanvasElement>(null);
  const pausedRef=useRef(paused);pausedRef.current=paused;
  const name=vertical?"mobile":"desktop";
@@ -59,10 +59,10 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const loadOrb=()=>{
    if(disposed||reduced||sourceAssigned)return;
    sourceAssigned=true;
-   isolated.src=asset(rootPath+(sourcePacked?"sphere-packed.mp4":"sphere-alpha.webm"))+mediaRevision;
+   isolated.src=asset(rootPath+(sourcePacked?"sphere-packed-lite.mp4":"sphere-alpha-lite.webm"))+mediaRevision;
    isolated.load();
   };
-  const ready=()=>{wrapper.dataset.ready="true";if(!orbDelay)orbDelay=window.setTimeout(loadOrb,600);};bg.addEventListener("loadeddata",ready);
+  const ready=()=>{wrapper.dataset.ready="true";};bg.addEventListener("loadeddata",ready);
   if(bg.readyState>=2)ready();
   const fallback=()=>{if(sourcePacked)return;sourcePacked=true;alphaChecked=true;sourceAssigned=false;loadOrb();};
   isolated.addEventListener("error",fallback);
@@ -129,9 +129,9 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
  },[mobile,vertical,reduced]);
  return <>
   <div ref={layer} className="video-flight" aria-hidden="true" data-ready="false" data-background="original">
-   <video ref={raw} className="flight-background flight-background--original" src={asset(`${rootPath}${name}.mp4`)+mediaRevision} poster={asset(`${rootPath}${name}-poster.webp`)} muted playsInline loop preload={reduced?"none":"auto"}/>
+   {!import.meta.env.SSR&&<video ref={raw} className="flight-background flight-background--original" src={asset(`${rootPath}${name}-lite.mp4`)+mediaRevision} poster={asset(`${rootPath}${name}-poster.webp`)} muted playsInline loop preload={reduced?"none":"auto"}/>}
    <picture className="flight-still"><source media="(max-aspect-ratio:1/1)" srcSet={asset(`${rootPath}mobile-poster.webp`)}/><img src={asset(`${rootPath}desktop-poster.webp`)} width={1278} height={720} fetchPriority="high" alt=""/></picture>
   </div>
-  {!reduced?createPortal(<canvas ref={orb} className="flight-orb" aria-hidden="true"/>,document.body):null}
+  {!import.meta.env.SSR&&!reduced?createPortal(<canvas ref={orb} className="flight-orb" aria-hidden="true"/>,document.body):null}
  </>;
 }

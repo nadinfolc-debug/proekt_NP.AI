@@ -140,7 +140,7 @@ export function Header() {
           {navItems.map((item) => (
             <Link
               key={item.section}
-              to="/"
+              to={import.meta.env.SSR ? `/#${item.section}` : "/"}
               aria-current={activeSection === item.section ? "page" : undefined}
               onClick={(event) => goToSection(event, item.section)}
             >
