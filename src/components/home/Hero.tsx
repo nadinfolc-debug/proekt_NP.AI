@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { contactChannels } from "../../data/contacts";
 import { heroCopy } from "../../data/site";
 import { scrollToSection } from "../../lib/scroll";
 import CreatorScene from "./creator-flight/VideoFlightScene";
 
 export function Hero() {
+  const titleWordCount=heroCopy.titleLines.reduce((count,line)=>count+line.split(" ").length,0);
   const reduced = usePrefersReducedMotion();
   const [playing, setPlaying] = useState(true);
 
@@ -19,15 +20,24 @@ export function Hero() {
       </div>
       <div className="hero-shade" aria-hidden="true" />
       <div className="container hero-content">
-          <h1 id="hero-title" className="hero-type-title">
-            {heroCopy.typed[0]}
+        <div className="hero-intro">
+          <h1 id="hero-title" className="hero-type-title hero-creator-title">
+            {heroCopy.titleLines.map((line,index)=><span key={line} className={`hero-title-line hero-title-line--${index+1}`}>{line.split(" ").map((word,wordIndex)=>{
+              const order=heroCopy.titleLines.slice(0,index).reduce((count,text)=>count+text.split(" ").length,0)+wordIndex;
+              return <span key={`${word}-${wordIndex}`}><span className="hero-title-word" style={{"--word-delay":`${order*.17}s`} as CSSProperties}>{word}</span>{" "}</span>;
+            })}</span>)}
           </h1>
         <div className="hero-lead">
-          {heroCopy.description.map((paragraph) => (
+          {heroCopy.description.map((paragraph,paragraphIndex) => (
             <p key={paragraph} className="lead">
-              {paragraph}
+              {paragraph.split(" ").map((word,wordIndex)=>{
+                const precedingWords=heroCopy.description.slice(0,paragraphIndex).reduce((count,text)=>count+text.split(" ").length,0);
+                const delay=(titleWordCount-1)*.17+.8+.12+(precedingWords+wordIndex)*.11;
+                return <span key={`${word}-${wordIndex}`}><span className="hero-description-word" style={{"--word-delay":`${delay.toFixed(2)}s`} as CSSProperties}>{word}</span>{wordIndex<paragraph.split(" ").length-1?" ":null}</span>;
+              })}
             </p>
           ))}
+        </div>
         </div>
         <div className="hero-actions" role="group" aria-label="Связаться">
           <a

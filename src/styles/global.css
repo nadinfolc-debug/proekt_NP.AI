@@ -5004,3 +5004,45 @@ html[data-theme="dark"] .about-cutout {
     width: 100%;
   }
 }
+
+/* Approved Creator copy: local preview, existing font family retained. */
+.hero-intro {transform:translateY(-24px);}
+.hero .hero-creator-title {font-weight:500;letter-spacing:-.035em;line-height:1.12;}
+.hero-title-line {display:block;}
+.hero-title-word,.hero-description-word {display:inline-block;animation:creator-line-in .8s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--word-delay,0s);}
+.hero-title-line--1 {color:#F4F1F8;}
+.hero-title-line--2 {color:#B5A4F5;}
+.hero-intro .lead {color:#D4D5E1;}
+@keyframes creator-line-in {from {opacity:0;transform:translateY(18px);} to {opacity:1;transform:translateY(0);}}
+@media(max-width:860px){.hero-intro {transform:translateY(-16px);}}
+@media(prefers-reduced-motion:reduce){.hero-title-word,.hero-description-word {animation:none;}}
+
+/* Quiet glass navigation, matching the existing hero social buttons. */
+.header .nav-desktop {gap:6px;}
+.header .nav-desktop a,.header .nav-panel nav > a {
+  position:relative;isolation:isolate;justify-content:center;
+  padding:10px 14px;border:1px solid rgb(181 164 245 / .22);border-radius:14px;
+  background:rgb(13 12 20 / .28);color:#F4F1F8;
+  box-shadow:0 2px 12px rgb(13 12 20 / .08);
+  transition:background .25s ease,border-color .25s ease,color .25s ease;
+}
+.header .nav-desktop a::before,.header .nav-panel nav > a::before {
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--rim-angle),transparent 0% 65%,rgb(181 164 245 / .25) 76%,rgb(244 241 248 / .65) 86%,rgb(181 164 245 / .45) 92%,transparent 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+  animation:rim-glow-travel 8s linear infinite;
+}
+.header.is-solid .nav-desktop a,.header .nav-panel nav > a {
+  background:color-mix(in srgb,var(--surface) 65%,transparent);color:var(--text);
+}
+.header .nav-desktop a:hover,.header .nav-desktop a:focus-visible,.header .nav-panel nav > a:hover {
+  background:rgb(98 80 143 / .28);border-color:rgb(181 164 245 / .48);color:#B5A4F5;
+}
+@media(max-width:980px){
+  .header .nav-desktop {gap:5px;padding-block:4px;}
+  .header .nav-desktop a {padding:7px 10px;min-height:34px;font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .header .nav-desktop a::before,.header .nav-panel nav > a::before {animation:none;}
+}

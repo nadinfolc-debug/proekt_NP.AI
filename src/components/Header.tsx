@@ -150,14 +150,6 @@ export function Header() {
         </nav>
         <div className="header-contacts">
           <ThemeToggle />
-          <a
-            className="header-telegram"
-            href={socialLinks.telegram.href}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {socialLinks.telegram.label}
-          </a>
         </div>
         <button
           ref={buttonRef}
@@ -191,14 +183,6 @@ export function Header() {
             >
               Обсудить проект
             </Link>
-            <a
-              className="nav-panel-social"
-              href={socialLinks.telegram.href}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {socialLinks.telegram.label}
-            </a>
             {socialLinks.vk.href ? (
               <a
                 className="nav-panel-social"
