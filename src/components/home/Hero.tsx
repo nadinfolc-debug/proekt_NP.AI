@@ -1,96 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { contactChannels } from "../../data/contacts";
 import { heroCopy } from "../../data/site";
-import { asset } from "../../lib/asset";
 import { scrollToSection } from "../../lib/scroll";
 import TextType from "../TextType";
-
-/** New filename + version query bust mobile disk cache of the old ski reel. */
-const HERO_MEDIA_VERSION = "20261029lite";
-const heroSrc = `${asset("media/hero/cover.mp4")}?v=${HERO_MEDIA_VERSION}`;
-const posterJpg = `${asset("media/hero/poster.jpg")}?v=${HERO_MEDIA_VERSION}`;
+import CreatorScene from "./creator-flight/VideoFlightScene";
 
 export function Hero() {
   const reduced = usePrefersReducedMotion();
   const compact = usePrefersCompactHero();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const staticTitle = reduced || compact;
 
-  useEffect(() => {
-    const node = videoRef.current;
-    if (!node || reduced) return;
-
-    node.loop = true;
-    node.muted = true;
-    node.defaultMuted = true;
-    node.playsInline = true;
-    node.setAttribute("playsinline", "");
-    node.setAttribute("webkit-playsinline", "");
-    node.setAttribute("x5-playsinline", "");
-
-    const play = () => {
-      const pending = node.play();
-      if (!pending) return;
-      pending.then(() => setPlaying(true)).catch(() => setPlaying(false));
-    };
-
-    // Keep looping continuously on desktop and mobile — never pause on scroll.
-    play();
-
-    const onEnded = () => {
-      node.currentTime = 0;
-      play();
-    };
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") play();
-    };
-    // iOS/Android often need a gesture if autoplay was blocked once.
-    const onFirstGesture = () => {
-      if (node.paused) play();
-    };
-
-    node.addEventListener("ended", onEnded);
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("touchstart", onFirstGesture, { passive: true, once: true });
-    window.addEventListener("click", onFirstGesture, { once: true });
-    return () => {
-      node.removeEventListener("ended", onEnded);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("touchstart", onFirstGesture);
-      window.removeEventListener("click", onFirstGesture);
-    };
-  }, [reduced]);
-
   const toggle = () => {
-    const node = videoRef.current;
-    if (!node) return;
-    if (node.paused) {
-      node.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-    } else {
-      node.pause();
-      setPlaying(false);
-    }
+    setPlaying(value => !value);
   };
 
   return (
-    <section className="hero flow-panel flow-hero" aria-labelledby="hero-title">
+    <section className="hero flow-panel flow-hero" aria-labelledby="hero-title" data-creator="true">
       <div className="hero-media" aria-hidden="true">
-        <picture>
-          <img src={posterJpg} alt="" width={1280} height={720} fetchPriority="high" />
-        </picture>
-        {reduced ? null : (
-          <video
-            ref={videoRef}
-            src={heroSrc}
-            poster={posterJpg}
-            autoPlay
-            muted
-            playsInline
-            loop
-            preload="auto"
-          />
-        )}
+        <CreatorScene paused={!playing || reduced}/>
       </div>
       <div className="hero-shade" aria-hidden="true" />
       <div className="container hero-content">

@@ -1,0 +1,128 @@
+import {useEffect,useRef,useState} from "react";
+import {createPortal} from "react-dom";
+import {asset} from "../../../lib/asset";
+import {getGsap} from "../../../lib/gsap";
+import "./video-flight.css";
+
+type Track={width:number;height:number;duration:number;samples:number[][]};
+type Tracks={desktop:Track;mobile:Track};
+const rootPath="media/creator-flight/";
+const matteRevision="?v=glass-integration-3";
+const clamp=(x:number)=>Math.max(0,Math.min(1,x));
+const smooth=(a:number,b:number,x:number)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+function anchor(track:Track,time:number){
+ const t=time%track.duration,list=track.samples;
+ let i=0;while(i<list.length-2&&list[i+1][0]<t)i++;
+ const a=list[i],b=list[Math.min(i+1,list.length-1)],k=clamp((t-a[0])/Math.max(.001,b[0]-a[0]));
+ return {x:mix(a[1],b[1],k),y:mix(a[2],b[2],k),r:mix(a[3],b[3],k)};
+}
+
+/** Only composites the supplied films. No generated models, geometry or trails. */
+export default function VideoFlightScene({paused}:{paused:boolean}){
+ const [mobile,setMobile]=useState(()=>matchMedia("(max-width:860px)").matches);
+ const [reduced,setReduced]=useState(()=>matchMedia("(prefers-reduced-motion:reduce)").matches);
+ const layer=useRef<HTMLDivElement>(null),raw=useRef<HTMLVideoElement>(null),orb=useRef<HTMLCanvasElement>(null);
+ const pausedRef=useRef(paused);pausedRef.current=paused;
+ const name=mobile?"mobile":"desktop";
+ useEffect(()=>{
+  const size=matchMedia("(max-width:860px)"),motion=matchMedia("(prefers-reduced-motion:reduce)");
+  const resize=()=>setMobile(size.matches),reduce=()=>setReduced(motion.matches);
+  size.addEventListener("change",resize);motion.addEventListener("change",reduce);
+  return()=>{size.removeEventListener("change",resize);motion.removeEventListener("change",reduce);};
+ },[]);
+ useEffect(()=>{
+  if(!layer.current||!raw.current)return;
+  const wrapper=layer.current,bg=raw.current,hero=wrapper.closest<HTMLElement>(".hero")!;
+  hero.dataset.videoFlight="true";
+  let disposed=false,raf=0,last=0,lastDraw=0,targetScroll=scrollY;
+  let tracks:Tracks|null=null,wasPaused=true,sourcePacked=false,alphaChecked=false;
+  const isolated=document.createElement("video");
+  const supportsAlpha=!!isolated.canPlayType('video/webm; codecs="vp9"');
+  if(!reduced)isolated.src=asset(rootPath+(supportsAlpha?"sphere-alpha.webm":"sphere-packed.mp4"))+matteRevision;sourcePacked=!supportsAlpha;
+  isolated.loop=true;isolated.muted=true;isolated.playsInline=true;isolated.preload=reduced?"none":"auto";
+  isolated.setAttribute("playsinline","");
+  const size=384;
+  const probe=document.createElement("canvas");probe.width=probe.height=1;
+  const probeContext=probe.getContext("2d",{willReadFrequently:true})!;
+  const packed=document.createElement("canvas");packed.width=size*2;packed.height=size;
+  const packedContext=packed.getContext("2d",{willReadFrequently:true})!;
+  const decoded=document.createElement("canvas");decoded.width=decoded.height=size;
+  const decodedContext=decoded.getContext("2d")!;
+  const ctx=orb.current?.getContext("2d");
+  if(orb.current){orb.current.width=orb.current.height=size;}
+  let currentX=0,currentY=0,currentR=0,initialized=false;
+  const videos=[bg,isolated];
+  const play=(v:HTMLVideoElement)=>{if(v.paused)void v.play().catch(()=>{});};
+  const ready=()=>{wrapper.dataset.ready="true";};bg.addEventListener("loadeddata",ready);
+  const fallback=()=>{if(sourcePacked)return;sourcePacked=true;alphaChecked=true;isolated.src=asset(rootPath+"sphere-packed.mp4")+matteRevision;isolated.load();if(!pausedRef.current&&!document.hidden)play(isolated);};
+  isolated.addEventListener("error",fallback);
+  void fetch(asset(rootPath+"tracks.json")).then(r=>{if(!r.ok)throw new Error("tracks unavailable");return r.json();}).then((value:Tracks)=>{if(!disposed)tracks=value;}).catch(()=>{wrapper.dataset.flightError="tracking-unavailable";});
+  const {ScrollTrigger}=getGsap();
+  const trigger=reduced?null:ScrollTrigger.create({trigger:hero.parentElement!,start:"top top",end:()=>`+=${document.documentElement.scrollHeight}`,onUpdate:()=>{targetScroll=scrollY;}});
+  const scroll=()=>{targetScroll=scrollY;};window.addEventListener("scroll",scroll,{passive:true});
+  const visibility=()=>{if(document.hidden){videos.forEach(v=>v.pause());cancelAnimationFrame(raf);raf=0;last=0;}else if(!raf)raf=requestAnimationFrame(tick);};
+  document.addEventListener("visibilitychange",visibility);
+  function isolatedFrame():CanvasImageSource{
+   if(!sourcePacked)return isolated;
+   packedContext.drawImage(isolated,0,0,isolated.videoWidth,isolated.videoHeight,0,0,size*2,size);
+   const src=packedContext.getImageData(0,0,size*2,size).data,out=decodedContext.createImageData(size,size);
+   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const s=(y*size*2+x)*4,d=(y*size+x)*4;
+    out.data[d]=src[s];out.data[d+1]=src[s+1];out.data[d+2]=src[s+2];out.data[d+3]=src[s+size*4];
+   }
+   decodedContext.putImageData(out,0,0);return decoded;
+  }
+  function tick(now:number){
+   raf=0;if(disposed||document.hidden)return;
+   const dt=last?Math.min((now-last)/1000,.05):.016;last=now;
+   const bounds=hero.getBoundingClientRect(),h=innerHeight,w=innerWidth;
+   const backgroundVisible=bounds.bottom>0&&bounds.top<h;
+   const shouldPause=pausedRef.current||reduced;
+   if(shouldPause){if(!wasPaused)videos.forEach(v=>v.pause());}
+   else{if(backgroundVisible){play(bg);}else{bg.pause();}play(isolated);}
+   wasPaused=shouldPause;
+   if(bg.readyState>=2)wrapper.dataset.ready="true";
+   if(!reduced&&tracks&&ctx&&orb.current&&bg.readyState>=2){
+    const track=tracks[name],a=anchor(track,bg.currentTime);
+    const scale=Math.min(bounds.width/track.width,bounds.height/track.height);
+    const left=bounds.left+(bounds.width-track.width*scale)/2,top=bounds.top+(bounds.height-track.height*scale)/2;
+    const handX=left+a.x*track.width*scale,handY=top+a.y*track.height*scale,handR=a.r*track.width*scale*1.16;
+    const travel=Math.max(0,targetScroll-(hero.parentElement!.getBoundingClientRect().top+scrollY));
+    const u=clamp(travel/(h*4)),lift=smooth(.007,.2,u);
+    const safeX=w-(mobile?62:130)-Math.max(18,w*.035);
+    const desiredX=mix(handX,safeX-Math.sin(u*Math.PI)*w*.035,lift);
+    const desiredY=mix(handY,h*(.62+.13*smooth(.1,1,u)),lift);
+    const desiredR=mix(handR,mobile?62:112,lift);
+    if(!initialized){currentX=handX;currentY=handY;currentR=handR;initialized=true;}
+    const damping=1-Math.exp(-dt*8);
+    currentX=mix(currentX,desiredX,damping);currentY=mix(currentY,desiredY,damping);currentR=mix(currentR,desiredR,damping);
+    if(travel<.5){currentX=handX;currentY=handY;currentR=handR;}
+    // The original sphere stays in her hands. A separate glass sphere emerges on scroll.
+    const handoff=isolated.readyState>=2?smooth(0,Math.max(20,h*.035),travel):0;
+    const contact=document.getElementById("discuss"),contactTop=contact?.getBoundingClientRect().top??h*10;
+    const fadeBeforeForm=smooth(h*.15,h*.85,contactTop);
+    orb.current.style.opacity=String(handoff*fadeBeforeForm);
+    orb.current.style.width=orb.current.style.height=`${currentR*2}px`;
+    orb.current.style.transform=`translate3d(${currentX-currentR}px,${currentY-currentR}px,0)`;
+    wrapper.dataset.flight=u.toFixed(4);wrapper.dataset.handoff=handoff.toFixed(3);wrapper.dataset.orbMode=sourcePacked?"packed":"alpha";
+    if(now-lastDraw>1000/30&&handoff>.001){
+     lastDraw=now;ctx.clearRect(0,0,size,size);ctx.globalCompositeOperation="source-over";
+     if(!alphaChecked&&!sourcePacked){probeContext.clearRect(0,0,1,1);probeContext.drawImage(isolated,0,0,1,1,0,0,1,1);alphaChecked=true;if(probeContext.getImageData(0,0,1,1).data[3]>32)fallback();}
+     if(isolated.readyState>=2)ctx.drawImage(isolatedFrame(),0,0,size,size);
+     ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+    }
+   }
+   raf=requestAnimationFrame(tick);
+  }
+  if(!reduced){videos.forEach(v=>{v.muted=true;v.playsInline=true;});raf=requestAnimationFrame(tick);}else{videos.forEach(v=>v.pause());wrapper.dataset.ready="false";}
+  return()=>{disposed=true;cancelAnimationFrame(raf);trigger?.kill();window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("loadeddata",ready);isolated.removeEventListener("error",fallback);isolated.pause();isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;bg.style.removeProperty("opacity");};
+ },[mobile,reduced]);
+ return <>
+  <div ref={layer} className="video-flight" aria-hidden="true" data-ready="false" data-background="original">
+   <video ref={raw} className="flight-background flight-background--original" src={asset(`${rootPath}${name}.mp4`)} poster={asset(`${rootPath}${name}-poster.webp`)} muted playsInline loop preload={reduced?"none":"auto"}/>
+   <picture className="flight-still"><source media="(max-width:860px)" srcSet={asset(`${rootPath}mobile-poster.webp`)}/><img src={asset(`${rootPath}desktop-poster.webp`)} width={1278} height={720} fetchPriority="high" alt=""/></picture>
+  </div>
+  {!reduced?createPortal(<canvas ref={orb} className="flight-orb" aria-hidden="true"/>,document.body):null}
+ </>;
+}
