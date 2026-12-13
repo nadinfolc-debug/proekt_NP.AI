@@ -36,14 +36,20 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const wrapper=layer.current,bg=raw.current,hero=wrapper.closest<HTMLElement>(".hero")!;
   hero.dataset.videoFlight="true";
   wrapper.dataset.ready="false";
-  let disposed=false,raf=0,last=0,lastDraw=0,targetScroll=scrollY,orbDelay=0;
+  let disposed=false,raf=0,last=0,lastDraw=0,targetScroll=scrollY;
+  let bufferedOnce=false;
+  const webm=!!bg.canPlayType('video/webm; codecs="vp9"');
+  bg.src=asset(`${rootPath}${name}-balanced.${webm?"webm":"mp4"}`)+mediaRevision;
+  const backgroundFallback=()=>{if(bg.currentSrc.includes('.webm')){bg.src=asset(`${rootPath}${name}-balanced.mp4`)+mediaRevision;bg.load();}};
+  bg.addEventListener("error",backgroundFallback);
+  if(!reduced)bg.load();
   let tracks:Tracks|null=null,wasPaused=true,sourcePacked=false,alphaChecked=false,sourceAssigned=false;
   const isolated=document.createElement("video");
   const supportsAlpha=!!isolated.canPlayType('video/webm; codecs="vp9"');
   sourcePacked=!supportsAlpha;
   isolated.loop=true;isolated.muted=true;isolated.playsInline=true;isolated.preload=reduced?"none":"auto";
   isolated.setAttribute("playsinline","");
-  const size=mobile?256:384;
+  const size=256;
   const probe=document.createElement("canvas");probe.width=probe.height=1;
   const probeContext=probe.getContext("2d",{willReadFrequently:true})!;
   const packed=document.createElement("canvas");packed.width=size*2;packed.height=size;
@@ -55,15 +61,15 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   if(orb.current){orb.current.width=orb.current.height=size;}
   let currentX=0,currentY=0,currentR=0,initialized=false;
   const videos=[bg,isolated];
-  const play=(v:HTMLVideoElement)=>{if(v.paused)void v.play().catch(()=>{});};
+  const playPending=new WeakSet<HTMLVideoElement>();
+  const play=(v:HTMLVideoElement)=>{if(v.paused&&!playPending.has(v)){playPending.add(v);void v.play().catch(()=>{}).finally(()=>playPending.delete(v));}};
   const loadOrb=()=>{
-   if(disposed||reduced||sourceAssigned)return;
+   if(disposed||reduced||sourceAssigned||(!bufferedOnce&&hero.getBoundingClientRect().bottom>0))return;
    sourceAssigned=true;
    isolated.src=asset(rootPath+(sourcePacked?"sphere-packed-lite.mp4":"sphere-alpha-lite.webm"))+mediaRevision;
    isolated.load();
   };
-  const ready=()=>{wrapper.dataset.ready="true";};bg.addEventListener("loadeddata",ready);
-  if(bg.readyState>=2)ready();
+  const ready=()=>{wrapper.dataset.ready="true";};bg.addEventListener("playing",ready);
   const fallback=()=>{if(sourcePacked)return;sourcePacked=true;alphaChecked=true;sourceAssigned=false;loadOrb();};
   isolated.addEventListener("error",fallback);
   void fetch(asset(rootPath+"tracks.json")).then(r=>{if(!r.ok)throw new Error("tracks unavailable");return r.json();}).then((value:Tracks)=>{if(!disposed)tracks=value;}).catch(()=>{wrapper.dataset.flightError="tracking-unavailable";});
@@ -85,15 +91,18 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    const dt=last?Math.min((now-last)/1000,.05):.016;last=now;
    const bounds=hero.getBoundingClientRect(),h=innerHeight,w=innerWidth;
    const backgroundVisible=bounds.bottom>0&&bounds.top<h;
+   // Download the short loop once before playback: no repeated network stalls mid-film.
+   if(!bufferedOnce&&Number.isFinite(bg.duration)&&bg.duration>0){
+    for(let i=0;i<bg.buffered.length;i++)if(bg.buffered.start(i)<.1&&bg.buffered.end(i)>=bg.duration-.1)bufferedOnce=true;
+   }
    const travel=Math.max(0,targetScroll-(hero.parentElement!.getBoundingClientRect().top+scrollY));
    const contact=document.getElementById("discuss"),contactTop=contact?.getBoundingClientRect().top??h*10;
    const orbVisible=travel>.5&&contactTop>h*.15;
    if(orbVisible)loadOrb();
    const shouldPause=pausedRef.current||reduced;
    if(shouldPause){if(!wasPaused)videos.forEach(v=>v.pause());}
-   else{if(backgroundVisible){play(bg);}else{bg.pause();}if(orbVisible&&sourceAssigned){play(isolated);}else{isolated.pause();}}
+   else{if(backgroundVisible&&bufferedOnce){play(bg);}else{bg.pause();}if(orbVisible&&sourceAssigned){play(isolated);}else{isolated.pause();}}
    wasPaused=shouldPause;
-   if(bg.readyState>=2)wrapper.dataset.ready="true";
    if(!reduced&&tracks&&ctx&&orb.current){
     const track=tracks[name],a=anchor(track,bg.currentTime);
     const scale=Math.max(bounds.width/track.width,bounds.height/track.height);
@@ -126,11 +135,11 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    raf=requestAnimationFrame(tick);
   }
   if(!reduced){videos.forEach(v=>{v.muted=true;v.playsInline=true;});raf=requestAnimationFrame(tick);}else{videos.forEach(v=>v.pause());wrapper.dataset.ready="false";}
-  return()=>{disposed=true;cancelAnimationFrame(raf);clearTimeout(orbDelay);window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("loadeddata",ready);isolated.removeEventListener("error",fallback);videos.forEach(v=>v.pause());isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;};
+  return()=>{disposed=true;cancelAnimationFrame(raf);window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("playing",ready);bg.removeEventListener("error",backgroundFallback);isolated.removeEventListener("error",fallback);videos.forEach(v=>v.pause());isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;};
  },[mobile,vertical,reduced]);
  return <>
   <div ref={layer} className="video-flight" aria-hidden="true" data-ready="false" data-background="original">
-   {!import.meta.env.SSR&&<video ref={raw} className="flight-background flight-background--original" src={asset(`${rootPath}${name}-quality.mp4`)+mediaRevision} poster={asset(`${rootPath}${name}-poster.webp`)} muted playsInline loop preload={reduced?"none":"auto"}/>}
+   {!import.meta.env.SSR&&<video ref={raw} className="flight-background flight-background--original" poster={asset(`${rootPath}${name}-poster.webp`)} muted playsInline loop preload={reduced?"none":"auto"}/>}
    <picture className="flight-still"><source media="(max-aspect-ratio:1/1)" srcSet={asset(`${rootPath}mobile-poster.webp`)}/><img src={asset(`${rootPath}desktop-poster.webp`)} width={1278} height={720} fetchPriority="high" alt=""/></picture>
   </div>
   {!import.meta.env.SSR&&!reduced?createPortal(<canvas ref={orb} className="flight-orb" aria-hidden="true"/>,document.body):null}
