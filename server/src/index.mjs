@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
-import { extname, join } from "node:path";
+import { join } from "node:path";
+import { serveSite } from "./static-site.mjs";
 import "./load-env.mjs";
 import {
   bearerToken,
@@ -127,44 +127,6 @@ function requireAuth(req, res, origin) {
 
 const distDir = join(serverRoot, "..", "dist");
 
-const STATIC_TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".webp": "image/webp",
-  ".gif": "image/gif",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".mp4": "video/mp4",
-  ".webm": "video/webm",
-};
-
-function serveSite(req, res, pathname) {
-  if (!existsSync(distDir)) return false;
-  const relative = decodeURIComponent(pathname).replace(/^\/+/, "");
-  if (relative.includes("..")) return false;
-  let file = join(distDir, relative);
-  if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
-  if (!existsSync(file) || !statSync(file).isFile()) file = join(distDir, "index.html");
-  if (!existsSync(file)) return false;
-  const type = STATIC_TYPES[extname(file)] || "application/octet-stream";
-  res.writeHead(200, {
-    "Content-Type": type,
-    "Cache-Control": file.endsWith("index.html") ? "no-cache" : "public, max-age=86400",
-  });
-  if (req.method === "HEAD") {
-    res.end();
-    return true;
-  }
-  createReadStream(file).pipe(res);
-  return true;
-}
-
 const server = createServer(async (req, res) => {
   const origin = req.headers.origin || "";
 
@@ -287,7 +249,7 @@ const server = createServer(async (req, res) => {
       }
     }
 
-    if ((req.method === "GET" || req.method === "HEAD") && serveSite(req, res, path)) return;
+    if ((req.method === "GET" || req.method === "HEAD") && serveSite(req, res, path, distDir)) return;
 
     sendJson(res, 404, { ok: false, error: "Not found" }, origin);
   } catch (error) {
