@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {asset} from "../../../lib/asset";
+import {getGsap} from '../../../lib/gsap';
+import {flightLayout,flightPose} from './flight-motion';
 import "./video-flight.css";
 
 type Track={width:number;height:number;duration:number;samples:number[][]};
@@ -59,7 +61,13 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const decodedPixels=decodedContext.createImageData(size,size);
   const ctx=orb.current?.getContext("2d");
   if(orb.current){orb.current.width=orb.current.height=size;}
-  let currentX=0,currentY=0,currentR=0,initialized=false;
+  let currentScroll=scrollY,layoutDirty=true;
+  const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services');
+  let layout=flightLayout(0,innerHeight*.38,innerHeight,innerHeight*2,innerHeight);
+  const invalidate=()=>{layoutDirty=true;};
+  const observer=new ResizeObserver(invalidate);observer.observe(slot);observer.observe(hero);if(services)observer.observe(services);
+  window.addEventListener('resize',invalidate);document.fonts?.addEventListener('loadingdone',invalidate);
+  const {ScrollTrigger}=getGsap();ScrollTrigger.addEventListener('refresh',invalidate);
   const videos=[bg,isolated];
   const playPending=new WeakSet<HTMLVideoElement>();
   const play=(v:HTMLVideoElement)=>{if(v.paused&&!playPending.has(v)){playPending.add(v);void v.play().catch(()=>{}).finally(()=>playPending.delete(v));}};
@@ -95,7 +103,15 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    if(!bufferedOnce&&Number.isFinite(bg.duration)&&bg.duration>0){
     for(let i=0;i<bg.buffered.length;i++)if(bg.buffered.start(i)<.1&&bg.buffered.end(i)>=bg.duration-.1)bufferedOnce=true;
    }
-   const travel=Math.max(0,targetScroll-(hero.parentElement!.getBoundingClientRect().top+scrollY));
+   if(bufferedOnce)loadOrb();
+   if(layoutDirty){
+    const slotBounds=slot.getBoundingClientRect(),serviceBounds=services?.getBoundingClientRect();
+    layout=flightLayout(slotBounds.top+scrollY,slot.offsetHeight-hero.offsetHeight,serviceBounds?serviceBounds.top+scrollY:h,serviceBounds?serviceBounds.bottom+scrollY:h*2,h);
+    layoutDirty=false;
+   }
+   currentScroll=mix(currentScroll,targetScroll,1-Math.exp(-dt*8));
+   if(Math.abs(currentScroll-targetScroll)<.05)currentScroll=targetScroll;
+   const travel=Math.max(0,currentScroll-layout.start);
    const contact=document.getElementById("discuss"),contactTop=contact?.getBoundingClientRect().top??h*10;
    const orbVisible=travel>.5&&contactTop>h*.15;
    if(orbVisible)loadOrb();
@@ -109,22 +125,16 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
     // Match the top-aligned cover crop, preserving her head without letterboxing.
     const left=bounds.left+(bounds.width-track.width*scale)/2,top=bounds.top;
     const handX=left+a.x*track.width*scale,handY=top+a.y*track.height*scale,handR=a.r*track.width*scale*1.16;
-    const u=clamp(travel/(h*4)),lift=smooth(.007,.2,u);
-    const safeX=w-(mobile?62:130)-Math.max(18,w*.035);
-    const desiredX=mix(handX,safeX-Math.sin(u*Math.PI)*w*.035,lift);
-    const desiredY=mix(handY,h*(.62+.13*smooth(.1,1,u)),lift);
-    const desiredR=mix(handR,mobile?62:112,lift);
-    if(!initialized){currentX=handX;currentY=handY;currentR=handR;initialized=true;}
-    const damping=1-Math.exp(-dt*8);
-    currentX=mix(currentX,desiredX,damping);currentY=mix(currentY,desiredY,damping);currentR=mix(currentR,desiredR,damping);
-    if(travel<.5){currentX=handX;currentY=handY;currentR=handR;}
+    const pose=flightPose(currentScroll,layout,{x:handX,y:handY,r:handR},w,h,mobile);
+    const currentX=pose.x,currentY=pose.y,currentR=pose.r;
     // The original sphere stays in her hands. A separate glass sphere emerges on scroll.
-    const handoff=isolated.readyState>=2?smooth(0,Math.max(20,h*.035),travel):0;
+    const separation=Math.hypot(currentX-handX,currentY-handY)/Math.max(1,handR,currentR);
+    const handoff=isolated.readyState>=2?smooth(.15,.85,separation)*smooth(0,.18,pose.departure):0;
     const fadeBeforeForm=smooth(h*.15,h*.85,contactTop);
     orb.current.style.opacity=String(handoff*fadeBeforeForm);
     orb.current.style.width=orb.current.style.height=`${currentR*2}px`;
     orb.current.style.transform=`translate3d(${currentX-currentR}px,${currentY-currentR}px,0)`;
-    wrapper.dataset.flight=u.toFixed(4);wrapper.dataset.handoff=handoff.toFixed(3);wrapper.dataset.orbMode=sourcePacked?"packed":"alpha";
+    wrapper.dataset.flight=pose.progress.toFixed(4);wrapper.dataset.handoff=handoff.toFixed(3);wrapper.dataset.orbMode=sourcePacked?"packed":"alpha";
     if(now-lastDraw>=1000/30-1&&handoff>.001){
      lastDraw=now;ctx.clearRect(0,0,size,size);ctx.globalCompositeOperation="source-over";
      if(!alphaChecked&&!sourcePacked){probeContext.clearRect(0,0,1,1);probeContext.drawImage(isolated,0,0,1,1,0,0,1,1);alphaChecked=true;if(probeContext.getImageData(0,0,1,1).data[3]>32)fallback();}
@@ -135,7 +145,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    raf=requestAnimationFrame(tick);
   }
   if(!reduced){videos.forEach(v=>{v.muted=true;v.playsInline=true;});raf=requestAnimationFrame(tick);}else{videos.forEach(v=>v.pause());wrapper.dataset.ready="false";}
-  return()=>{disposed=true;cancelAnimationFrame(raf);window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("playing",ready);bg.removeEventListener("error",backgroundFallback);isolated.removeEventListener("error",fallback);videos.forEach(v=>v.pause());isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;};
+  return()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',invalidate);document.fonts?.removeEventListener('loadingdone',invalidate);ScrollTrigger.removeEventListener('refresh',invalidate);window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("playing",ready);bg.removeEventListener("error",backgroundFallback);isolated.removeEventListener("error",fallback);videos.forEach(v=>v.pause());isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;};
  },[mobile,vertical,reduced]);
  return <>
   <div ref={layer} className="video-flight" aria-hidden="true" data-ready="false" data-background="original">

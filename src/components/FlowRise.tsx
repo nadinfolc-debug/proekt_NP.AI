@@ -11,7 +11,7 @@ export function FlowRise({ children }: { children: ReactNode }) {
 
     const { gsap, ScrollTrigger } = getGsap();
     const panels = gsap.utils.toArray<HTMLElement>(
-      ".flow-page .flow-projects, .flow-page .flow-about, .flow-page .flow-faq, .flow-page .flow-reviews, .flow-page .flow-cta, .flow-page .flow-help",
+      ".flow-page .flow-projects, .flow-page .flow-about, .flow-page .flow-faq, .flow-page .flow-reviews, .flow-page .flow-cta",
     );
 
     const tweens = panels.map((panel) => {

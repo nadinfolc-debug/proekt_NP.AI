@@ -1,66 +1,47 @@
-import { helpBlocks, helpCopy } from "../../data/site";
-import { asset } from "../../lib/asset";
-import { useSectionId } from "../../lib/useSectionId";
-import { ScrollReveal } from "../ScrollReveal";
-import { SectionBackdrop } from "../SectionBackdrop";
+import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
+import {helpBlocks} from '../../data/site';
+import {asset} from '../../lib/asset';
+import {useSectionId} from '../../lib/useSectionId';
+import {scrollToSection} from '../../lib/scroll';
+import './liquid-services.css';
 
-export function HelpSection() {
-  const sectionId = useSectionId("help");
-
-  return (
-    <section className="section help flow-panel flow-help" id={sectionId} aria-labelledby="help-title">
-      <SectionBackdrop />
-      <div className="container">
-        <ScrollReveal delay={40}>
-          <h2 id="help-title" className="help-title">
-            {helpCopy.title}
-          </h2>
-        </ScrollReveal>
-
-        <ScrollReveal delay={60} className="help-menu" stagger={70} as="ul">
-          {helpBlocks.map((block) => (
-            <li key={block.n} className="help-item">
-              <div className="help-media">
-                <img src={asset(block.image)} alt={block.imageAlt} loading="lazy" decoding="async" />
-              </div>
-              <p className="help-n">
-                <span className="help-n-num">{block.n}</span>
-                <span className="help-n-sep" aria-hidden="true">
-                  /
-                </span>
-                <span className="help-n-cat">{block.category}</span>
-              </p>
-              <h3>{block.title}</h3>
-              <p className="help-lead">{block.lead}</p>
-            </li>
-          ))}
-        </ScrollReveal>
-
-        <ScrollReveal delay={120} className="help-package-block">
-          <p className="help-package-title">{helpCopy.packageTitle}</p>
-          <p className="help-package">{helpCopy.package}</p>
-          <div className="help-actions">
-            {helpCopy.actions.map((action) => {
-              const href = "asset" in action && action.asset ? asset(action.href) : action.href;
-              return (
-                <a
-                  key={action.label}
-                  className={`button help-action${
-                    action.variant === "accent" ? " button-accent" : ""
-                  }`}
-                  href={href}
-                  {...(action.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                  {...("download" in action && action.download
-                    ? { download: action.download }
-                    : {})}
-                >
-                  {action.label}
-                </a>
-              );
-            })}
-          </div>
-        </ScrollReveal>
-      </div>
-    </section>
-  );
+export function HelpSection(){
+ const sectionId=useSectionId('help'),panel=useRef<HTMLDivElement>(null),returnFocus=useRef<HTMLElement|null>(null);
+ const [selected,setSelected]=useState<number|null>(null),[hovered,setHovered]=useState<number|null>(null);
+ const service=selected===null?null:helpBlocks[selected];
+ function open(index:number){returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setSelected(index);}
+ useEffect(()=>{
+  if(selected===null)return;
+  const previous=document.body.style.overflow;document.body.style.overflow='hidden';panel.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
+  const key=(event:KeyboardEvent)=>{
+   if(event.key==='Escape')setSelected(null);if(event.key!=='Tab')return;
+   const nodes=panel.current?.querySelectorAll<HTMLElement>('button,a[href]');if(!nodes?.length)return;
+   const a=nodes[0],b=nodes[nodes.length-1];
+   if(event.shiftKey&&document.activeElement===a){event.preventDefault();b.focus();}
+   else if(!event.shiftKey&&document.activeElement===b){event.preventDefault();a.focus();}
+  };
+  const siblings=Array.from(document.body.children).filter((node):node is HTMLElement=>node instanceof HTMLElement&&!node.classList.contains('service-modal-layer'));
+  const previousInert=siblings.map(node=>node.inert);siblings.forEach(node=>{node.inert=true;});document.addEventListener('keydown',key);
+  return()=>{document.body.style.overflow=previous;siblings.forEach((node,index)=>{node.inert=previousInert[index];});document.removeEventListener('keydown',key);returnFocus.current?.focus({preventScroll:true});};
+ },[selected]);
+ return <section id={sectionId} className="section help flow-panel flow-help liquid-services" aria-labelledby="help-title">
+  <img className="services-composition" src={asset('media/liquid-services/background.webp')} alt="" width={1670} height={942} loading="lazy" decoding="async"/>
+  <div className="services-heading container"><h2 id="help-title">Услуги</h2><p><span className="services-subtitle-line">Создаю цифровые решения для бизнеса,</span>{' '}<span className="services-subtitle-line">брендов и личных проектов</span></p></div>
+  <div className="services-art">
+   <ul className="services-exhibits">
+    {helpBlocks.map((block,index)=><li key={block.n} className={`service-exhibit service-exhibit--${index+1}`} data-glowing={hovered===index}>
+     <button className="service-object" type="button" aria-label={`Подробнее: ${block.title}`} aria-haspopup="dialog" onClick={()=>open(index)} onMouseEnter={()=>setHovered(index)} onMouseLeave={()=>setHovered(null)} onFocus={()=>setHovered(index)} onBlur={()=>setHovered(null)}><img className="service-icon" src={asset(`media/liquid-services/service-${index+1}.webp`)} alt="" loading="lazy" decoding="async"/></button>
+     <button className="hero-channel service-glass" type="button" aria-haspopup="dialog" onClick={()=>open(index)} onMouseEnter={()=>setHovered(index)} onMouseLeave={()=>setHovered(null)} onFocus={()=>setHovered(index)} onBlur={()=>setHovered(null)}>{block.title}</button>
+    </li>)}
+   </ul>
+  </div>
+  {service&&createPortal(<div className="service-modal-layer" onClick={e=>{if(e.target===e.currentTarget)setSelected(null);}}>
+   <div className="service-pearl-panel" ref={panel} role="dialog" aria-modal="true" aria-labelledby="service-panel-title" aria-describedby="service-panel-description">
+    <button className="service-panel-close" type="button" aria-label="Закрыть описание услуги" onClick={()=>setSelected(null)}>×</button>
+    <span className="service-panel-number">{service.n} / {service.category}</span><h3 id="service-panel-title">{service.title}</h3><p id="service-panel-description">{service.lead}</p>
+    <button className="button button-accent" type="button" onClick={()=>{setSelected(null);requestAnimationFrame(()=>scrollToSection('discuss'));}}>Обсудить проект <span aria-hidden="true">↗</span></button>
+   </div>
+  </div>,document.body)}
+ </section>;
 }
