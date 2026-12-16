@@ -4,6 +4,7 @@ import { asset } from "../../lib/asset";
 import { useSectionId } from "../../lib/useSectionId";
 import { ScrollReveal } from "../ScrollReveal";
 import { SectionBackdrop } from "../SectionBackdrop";
+import './liquid-about.css';
 
 export function AboutSection() {
   const sectionId = useSectionId("about");
@@ -15,6 +16,7 @@ export function AboutSection() {
       aria-labelledby="about-section-title"
     >
       <SectionBackdrop />
+      <img className="about-pearl-background" src={asset('media/liquid-about/background.png')} alt="" width={1672} height={941} loading="lazy" decoding="async"/>
 
       <div className="container about-container">
         <ScrollReveal delay={30}>
