@@ -29,6 +29,8 @@ export function HelpSection(){
   <img className="services-composition" src={asset('media/liquid-services/background.webp')} alt="" width={1670} height={942} loading="lazy" decoding="async"/>
   <div className="services-heading container"><h2 id="help-title">Услуги</h2><p><span className="services-subtitle-line">Создаю цифровые решения для бизнеса,</span>{' '}<span className="services-subtitle-line">брендов и личных проектов</span></p></div>
   <div className="services-art">
+   <div className="services-orbit-lines" aria-hidden="true"><span/><span/><span/></div>
+   <span className="services-orbit-center" aria-hidden="true"/>
    <ul className="services-exhibits">
     {helpBlocks.map((block,index)=><li key={block.n} className={`service-exhibit service-exhibit--${index+1}`} data-glowing={hovered===index}>
      <button className="service-object" type="button" aria-label={`Подробнее: ${block.title}`} aria-haspopup="dialog" onClick={()=>open(index)} onMouseEnter={()=>setHovered(index)} onMouseLeave={()=>setHovered(null)} onFocus={()=>setHovered(index)} onBlur={()=>setHovered(null)}><img className="service-icon" src={asset(`media/liquid-services/service-${index+1}.webp`)} alt="" loading="lazy" decoding="async"/></button>

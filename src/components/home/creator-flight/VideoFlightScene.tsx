@@ -126,7 +126,18 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
     const left=bounds.left+(bounds.width-track.width*scale)/2,top=bounds.top;
     const handX=left+a.x*track.width*scale,handY=top+a.y*track.height*scale,handR=a.r*track.width*scale*1.16;
     const pose=flightPose(currentScroll,layout,{x:handX,y:handY,r:handR},w,h,mobile);
-    const currentX=pose.x,currentY=pose.y,currentR=pose.r;
+    let currentX=pose.x,currentY=pose.y,currentR=pose.r;
+    // Dock the existing travelling canvas in the desktop services orbit only.
+    // Outside this section the original flight pose is unchanged.
+    const orbit=services?.querySelector<HTMLElement>('.services-orbit-center');
+    if(w>1000&&services&&orbit){
+     const serviceBounds=services.getBoundingClientRect(),center=orbit.getBoundingClientRect();
+     const scrollLag=scrollY-currentScroll;
+     const orbitWeight=smooth(h*.85,h*.15,serviceBounds.top+scrollLag)*smooth(h*.05,h*.6,serviceBounds.bottom+scrollLag);
+     currentX=mix(currentX,center.left,orbitWeight);
+     currentY=mix(currentY,center.top+scrollLag,orbitWeight);
+     currentR=mix(currentR,Math.min(112,Math.max(72,serviceBounds.height*.145)),orbitWeight);
+    }
     // The original sphere stays in her hands. A separate glass sphere emerges on scroll.
     const separation=Math.hypot(currentX-handX,currentY-handY)/Math.max(1,handR,currentR);
     const handoff=isolated.readyState>=2?smooth(.15,.85,separation)*smooth(0,.18,pose.departure):0;
