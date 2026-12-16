@@ -77,3 +77,28 @@
 .previous-site-lightbox .aroma-tools button:focus-visible{outline:2px solid #F4F1F8;outline-offset:3px;}
 .previous-site-lightbox .aroma-tools span{font:500 14px/1.4 var(--font);text-align:center;}
 @media(max-width:700px){.previous-site-lightbox{padding:10px;}.previous-site-lightbox .aroma-tools{gap:6px;}.previous-site-lightbox .aroma-tools button{font-size:12px;padding:8px;}.previous-site-lightbox .aroma-tools span{font-size:12px;}}
+/* Let the portfolio grow with its content instead of fitting a single viewport. */
+@media(min-width:701px){
+ .flow-page .flow-projects.liquid-projects{aspect-ratio:auto;min-height:calc(100vw * 942 / 1670);}
+ .liquid-projects .gallery-content{width:100%;max-width:none;padding:48px 0 64px;}
+ .liquid-projects .gallery-heading{padding-inline:6vw;}
+ .liquid-projects .gallery-heading h2{font-size:clamp(42px,3.5vw,64px);margin-bottom:16px;}
+ .liquid-projects .gallery-heading p{font-size:clamp(18px,1.4vw,24px);max-width:1000px;}
+ .liquid-projects .gallery-categories{margin-top:28px;gap:16px;padding-inline:6vw;}
+ .liquid-projects .gallery-category{min-height:54px;padding:14px 26px;font-size:clamp(17px,1.2vw,22px);}
+ .liquid-projects .gallery-cover-grid{width:78vw;max-width:none;gap:28px;margin-top:32px;}
+ .liquid-projects .gallery-cover-label{min-height:64px;padding:16px 22px;font-size:clamp(20px,1.5vw,26px);}
+ .liquid-projects .gallery-cover-label>span:last-child{font-size:28px;}
+ .flow-page .flow-projects.liquid-projects .gallery-category-view{width:88vw;max-width:none;margin:36px auto;}
+ .liquid-projects .gallery-category-view h3{font-size:clamp(30px,2.5vw,42px);}
+ .liquid-projects .gallery-back,.liquid-projects .aroma-tab{min-height:52px;padding:13px 22px;font-size:clamp(16px,1.1vw,20px);}
+ .liquid-projects .aroma-intro{max-width:1000px;margin:32px auto;}
+ .liquid-projects .aroma-intro h4{font-size:clamp(30px,2.4vw,40px);}
+ .liquid-projects .aroma-intro p{font-size:18px;}
+ .liquid-projects .aroma-grid{column-gap:22px;}
+ .liquid-projects .aroma-grid button{margin-bottom:22px;}
+ .liquid-projects .gallery-video-grid{gap:28px;}
+}
+@media(min-width:701px){
+ .liquid-projects .projects-liquid-background{height:auto;aspect-ratio:1670/942;object-position:top;mask-image:linear-gradient(#000 75%,transparent);}
+}
