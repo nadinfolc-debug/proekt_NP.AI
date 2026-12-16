@@ -105,12 +105,12 @@
 /* Compact desktop overview; keep the expanded internal galleries unchanged. */
 @media(min-width:701px){
  .flow-page .flow-projects.liquid-projects:has(.gallery-cover-grid){scroll-margin-top:0;}
- .liquid-projects .gallery-content:has(>.gallery-cover-grid){padding-top:12px;padding-bottom:16px;}
+ .liquid-projects .gallery-content:has(>.gallery-cover-grid){padding-top:calc(var(--header) + 28px);padding-bottom:24px;}
  .liquid-projects:has(.gallery-cover-grid) .gallery-heading h2{font-size:clamp(32px,4.8svh,44px);margin-bottom:8px;}
  .liquid-projects:has(.gallery-cover-grid) .gallery-heading p{font-size:clamp(15px,2svh,18px);line-height:1.4;}
  .liquid-projects:has(.gallery-cover-grid) .gallery-categories{margin-top:12px;gap:10px;}
  .liquid-projects:has(.gallery-cover-grid) .gallery-category{min-height:44px;padding:9px 18px;font-size:clamp(15px,1.05vw,18px);}
- .liquid-projects .gallery-cover-grid{width:min(78vw,calc((100svh - var(--header) - 280px)*16/9));gap:12px 18px;margin-top:14px;}
+ .liquid-projects .gallery-cover-grid{width:min(78vw,calc((100svh - var(--header) - var(--header) - 320px)*16/9));gap:12px 18px;margin-top:14px;}
  .liquid-projects .gallery-cover-label{min-height:36px;padding:6px 14px;font-size:clamp(16px,1.1vw,18px);}
  .liquid-projects .gallery-cover-label>span:last-child{font-size:21px;}
 }
