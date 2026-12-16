@@ -6,3 +6,10 @@
 }
 
 @media(min-width:1001px) and (prefers-reduced-motion:reduce){.flow-page .section.flow-about{scroll-margin-top:0;}}
+/* Desktop portrait placement; keep the existing copy and mobile portrait for later. */
+.about-chair-portrait{display:none;}
+@media(min-width:1001px){
+ .flow-about .about-stage{display:none;}
+ .flow-about>.about-chair-portrait{display:block;position:absolute;left:3%;bottom:7%;width:45%;margin:0;padding:0;border:0;background:transparent;pointer-events:none;}
+ .about-chair-portrait img{display:block;width:100%;height:auto;border:0;background:transparent;}
+}

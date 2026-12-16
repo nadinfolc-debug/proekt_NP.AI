@@ -17,6 +17,9 @@ export function AboutSection() {
     >
       <SectionBackdrop />
       <img className="about-pearl-background" src={asset('media/liquid-about/background.png')} alt="" width={1672} height={941} loading="lazy" decoding="async"/>
+      <figure className="about-chair-portrait">
+        <img src={asset('media/liquid-about/portrait-chair.png')} alt="Надежда Приколота в серебристом кресле" width={1198} height={1313} loading="lazy" decoding="async"/>
+      </figure>
 
       <div className="container about-container">
         <ScrollReveal delay={30}>
