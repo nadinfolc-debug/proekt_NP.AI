@@ -82,3 +82,14 @@
 }
 @keyframes service-orbit-float{0%,100%{translate:0 3px;}50%{translate:0 -5px;}}
 @media(min-width:1001px) and (prefers-reduced-motion:reduce){.liquid-services .service-icon{animation:none;}.liquid-services .service-object{transition:none;}}
+/* Desktop background exchange: retain the original mobile palette and layout. */
+@media(min-width:1001px){
+ .flow-page .flow-help.liquid-services{background:#0D0C14;}
+ .liquid-services .services-heading h2,.liquid-services .services-heading p{color:#F4F1F8;text-shadow:0 2px 16px #0d0c14cc;}
+ .liquid-services .services-heading::before{opacity:.35;}
+ .liquid-services .services-orbit-lines span{border-color:#ddd5f1a3;box-shadow:0 0 10px #b5a4f54d,inset 0 0 8px #b5a4f52e;}
+ .liquid-services .services-orbit-lines span:nth-child(2){border-color:#b5a4f580;}
+ .liquid-services .services-orbit-lines span:nth-child(3){border-color:#f4f1f866;}
+ .liquid-services .service-glass{color:#F4F1F8;background:linear-gradient(#0d0c14e8,#0d0c14e8) padding-box,var(--rim-gradient) border-box;}
+ .liquid-services .service-glass:hover,.liquid-services .service-glass:focus-visible{background:linear-gradient(#62508fe6,#62508fe6) padding-box,var(--rim-gradient-strong) border-box;}
+}

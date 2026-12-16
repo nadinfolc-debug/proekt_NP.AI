@@ -149,3 +149,21 @@
 }
 @media(prefers-reduced-motion:reduce){.projects-carousel-dots span{transition:none;}}
 .flow-page .liquid-projects .projects-carousel-status{max-width:none;width:100%;margin:8px auto 0;text-align:center;}
+/* Lavender desktop carousel; expanded portfolios retain their existing palette. */
+@media(min-width:1001px){
+ .flow-page .flow-projects.liquid-projects:has(.projects-carousel){background:#827596;color:#0D0C14;}
+ .liquid-projects:has(.projects-carousel) .gallery-heading{position:relative;isolation:isolate;}
+ .liquid-projects:has(.projects-carousel) .gallery-heading::before{content:"";position:absolute;inset:-22px 12% -18px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#f4f1f8c7,transparent 72%);}
+ .liquid-projects:has(.projects-carousel) .gallery-heading h2,.liquid-projects:has(.projects-carousel) .gallery-heading p{color:#0D0C14;text-shadow:0 1px 12px #f4f1f880;}
+ .liquid-projects:has(.projects-carousel) .gallery-category,.liquid-projects .projects-carousel-controls>.hero-channel{color:#0D0C14;background:linear-gradient(#f4f1f8eb,#e8e2f4eb) padding-box,var(--rim-gradient) border-box;text-shadow:none;}
+ .liquid-projects:has(.projects-carousel) .gallery-category:hover,.liquid-projects .projects-carousel-controls>.hero-channel:hover{background:linear-gradient(#fff,#e8e2f4) padding-box,var(--rim-gradient-strong) border-box;}
+ .liquid-projects:has(.projects-carousel) .gallery-category[aria-pressed=true]{color:#F4F1F8;background:linear-gradient(#62508F,#62508F) padding-box,var(--rim-gradient-strong) border-box;}
+ .liquid-projects .projects-carousel-card{background:#e8e2f4;border-color:#f4f1f8a6;}
+ .liquid-projects .projects-carousel-card.is-active{border-color:#62508f99;box-shadow:0 12px 48px #0d0c143d,0 0 28px #f4f1f84d;}
+ .liquid-projects .projects-carousel-card .gallery-cover-label{background:#f4f1f8f2;color:#0D0C14;}
+ .liquid-projects .projects-carousel-card .gallery-cover-label>span:last-child{color:#62508F;}
+ .liquid-projects .projects-carousel-dots span{background:#62508f99;}
+ .liquid-projects .projects-carousel-dots [aria-pressed=true] span{background:#0D0C14;box-shadow:0 0 0 3px #f4f1f8a6,0 0 14px #62508f80;}
+ .flow-page .liquid-projects .projects-carousel-status{color:#0D0C14;text-shadow:0 1px 6px #f4f1f8cc;}
+ .liquid-projects:has(.projects-carousel) .gallery-category:focus-visible,.liquid-projects .projects-carousel-controls button:focus-visible,.liquid-projects .projects-carousel-card:focus-visible{outline-color:#0D0C14;}
+}

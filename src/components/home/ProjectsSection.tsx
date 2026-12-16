@@ -54,7 +54,7 @@ export function ProjectsSection() {
   }
   return (
     <section className="section projects flow-panel flow-projects liquid-projects" id={sectionId} aria-labelledby="projects-title">
-      <img className="projects-liquid-background" src={asset('media/liquid-projects/background.webp')} width={1670} height={942} alt="" loading="lazy" decoding="async" />
+      <picture>{!opened&&<source media="(min-width:1001px)" srcSet={asset('media/liquid-services/background.webp')}/>}<img className="projects-liquid-background" src={asset('media/liquid-projects/background.webp')} width={1670} height={942} alt="" loading="lazy" decoding="async" /></picture>
       <div className="container gallery-content">
         <header className="gallery-heading">
           <h2 id="projects-title">Проекты</h2>

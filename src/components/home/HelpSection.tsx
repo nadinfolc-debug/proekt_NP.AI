@@ -26,7 +26,7 @@ export function HelpSection(){
   return()=>{document.body.style.overflow=previous;siblings.forEach((node,index)=>{node.inert=previousInert[index];});document.removeEventListener('keydown',key);returnFocus.current?.focus({preventScroll:true});};
  },[selected]);
  return <section id={sectionId} className="section help flow-panel flow-help liquid-services" aria-labelledby="help-title">
-  <img className="services-composition" src={asset('media/liquid-services/background.webp')} alt="" width={1670} height={942} loading="lazy" decoding="async"/>
+  <picture><source media="(min-width:1001px)" srcSet={asset('media/liquid-projects/background.webp')}/><img className="services-composition" src={asset('media/liquid-services/background.webp')} alt="" width={1670} height={942} loading="lazy" decoding="async"/></picture>
   <div className="services-heading container"><h2 id="help-title">Услуги</h2><p><span className="services-subtitle-line">Создаю цифровые решения для бизнеса,</span>{' '}<span className="services-subtitle-line">брендов и личных проектов</span></p></div>
   <div className="services-art">
    <div className="services-orbit-lines" aria-hidden="true"><span/><span/><span/></div>
