@@ -1,3 +1,4 @@
+import { ProjectsCarousel } from './ProjectsCarousel';
 import { SitesGallery } from './SitesGallery';
 import { AromaGallery } from './AromaGallery';
 import { useRef, useState } from 'react';
@@ -6,7 +7,7 @@ import { useSectionId } from '../../lib/useSectionId';
 import './liquid-projects.css';
 
 const categories = ['AI-видео', 'AI-фото', 'Сайты', 'Приложения', 'Все работы'];
-const covers = ['Девушка в горах', 'Парфюмерия и косметика', 'Ноутбук и смартфон', 'Смартфон с интерфейсом'];
+
 
 function GalleryVideo({index}: {index: number}) {
   const video = useRef<HTMLVideoElement>(null);
@@ -31,18 +32,25 @@ function GalleryVideo({index}: {index: number}) {
 export function ProjectsSection() {
   const sectionId = useSectionId('projects');
   const [active, setActive] = useState(categories[0]);
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  function selectCard(index: number) { setCarouselIndex(index); setActive(categories[index]); }
   const [opened, setOpened] = useState<string | null>(null);
   const galleryTitle = useRef<HTMLHeadingElement>(null);
   const returnTo = useRef<HTMLButtonElement | null>(null);
   function open(category: string, button: HTMLButtonElement) {
     returnTo.current = button;
     setActive(category);
+    setCarouselIndex(categories.indexOf(category));
     setOpened(category);
     requestAnimationFrame(() => galleryTitle.current?.focus({ preventScroll: true }));
   }
   function back() {
     setOpened(null);
-    requestAnimationFrame(() => returnTo.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      document.getElementById(sectionId ?? 'projects')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      const button = returnTo.current?.isConnected ? returnTo.current : document.getElementById(sectionId ?? 'projects')?.querySelector<HTMLButtonElement>('.projects-carousel-card.is-active');
+      button?.focus({ preventScroll: true });
+    });
   }
   return (
     <section className="section projects flow-panel flow-projects liquid-projects" id={sectionId} aria-labelledby="projects-title">
@@ -53,7 +61,7 @@ export function ProjectsSection() {
           <p>От творческой идеи до готового цифрового продукта</p>
         </header>
         <div className="gallery-categories" role="group" aria-label="Категории проектов">
-          {categories.map(category => <button key={category} type="button" className="hero-channel gallery-category" aria-pressed={active === category} onClick={event => { if (category === 'Все работы') {setActive(category);setOpened(null);} else if (opened) open(category, event.currentTarget); else setActive(category); }}>{category}</button>)}
+          {categories.map(category => <button key={category} type="button" className="hero-channel gallery-category" aria-pressed={active === category} onClick={event => { if (category === 'Все работы') {setActive(category);setOpened(null);} else if (opened) open(category, event.currentTarget); else selectCard(categories.indexOf(category)); }}>{category}</button>)}
         </div>
         {opened ? <div className={`gallery-category-view${opened === 'AI-видео' ? ' gallery-category-view--video' : ''}`}>
           <button type="button" className="hero-channel gallery-back" onClick={back}>{opened === 'AI-видео' ? '← Назад к проектам' : '← Все категории'}</button>
@@ -62,12 +70,7 @@ export function ProjectsSection() {
             <div className="gallery-video-grid"><GalleryVideo index={1} /><GalleryVideo index={2} /></div>
             <div className="gallery-video-social"><p>Больше моих работ в социальных сетях</p><div><a className="hero-channel" href="https://t.me/NP_AI_Prikolota" target="_blank" rel="noreferrer">Telegram</a><a className="hero-channel" href="https://vk.ru/np.ai_prikolota" target="_blank" rel="noreferrer">VK</a></div></div>
           </> : opened === 'AI-фото' ? <AromaGallery /> : opened === 'Сайты' ? <SitesGallery /> : <p className="gallery-empty" role="status">Работы этой категории скоро появятся.</p>}
-        </div> : <div className="gallery-cover-grid">
-          {covers.map((alt, index) => <button className="gallery-cover-card" type="button" key={categories[index]} onClick={event => open(categories[index], event.currentTarget)} aria-label={`Открыть галерею: ${categories[index]}`}>
-            <span className="gallery-cover-image"><img src={asset(`media/liquid-projects/cover-${index + 1}.webp`)} srcSet={`${asset(`media/liquid-projects/cover-${index + 1}-small.webp`)} 836w, ${asset(`media/liquid-projects/cover-${index + 1}.webp`)} 1672w`} sizes="(max-width: 700px) 90vw, 420px" alt={alt} width={1672} height={941} loading="lazy" decoding="async" /></span>
-            <span className="gallery-cover-label"><span>{categories[index]}</span><span aria-hidden="true">↗</span></span>
-          </button>)}
-        </div>}
+        </div> : <ProjectsCarousel index={carouselIndex} onSelect={selectCard} onOpen={open} />}
       </div>
     </section>
   );
