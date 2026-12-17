@@ -3,6 +3,8 @@ import { homeFaqCopy } from "../../data/site";
 import { useSectionId } from "../../lib/useSectionId";
 import { ScrollReveal } from "../ScrollReveal";
 import { SectionBackdrop } from "../SectionBackdrop";
+import { asset } from "../../lib/asset";
+import "./liquid-faq.css";
 
 export function FaqSection() {
   const sectionId = useSectionId("faq");
@@ -16,6 +18,7 @@ export function FaqSection() {
       aria-labelledby="home-faq-title"
     >
       <SectionBackdrop />
+      <img className="faq-pearl-background" src={asset("media/liquid-faq/background.png")} alt="" aria-hidden="true" />
       <div className="container">
         <ScrollReveal delay={40}>
           <div className="home-faq-head">
