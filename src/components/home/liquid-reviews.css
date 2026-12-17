@@ -1,0 +1,117 @@
+.reviews-pearl-background { display: none; }
+
+@media (min-width: 1001px) {
+  .flow-page .section.flow-reviews {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1672 / 941;
+    margin-inline: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #eee5fa;
+  }
+
+  .flow-page .flow-reviews > .section-backdrop,
+  .flow-page .flow-reviews::before { display: none; }
+
+  .flow-page .flow-reviews > .reviews-pearl-background {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    pointer-events: none;
+  }
+
+  .flow-page .flow-reviews > .container {
+    position: relative;
+    padding-block: clamp(24px, 3vw, 60px);
+  }
+}
+
+.review-voice-surface { display: contents; }
+.review-silver-quotes { display: none; }
+@media (min-width:1001px) {
+  .flow-page .flow-reviews .reviews-head { max-width:none; width:100%; text-align:center; margin-bottom:clamp(24px,3vw,48px); }
+  .flow-page .flow-reviews .reviews-title { max-width:none; color:#0D0C14; font:600 clamp(38px,5.5svh,56px)/1.1 var(--font); letter-spacing:-.035em; }
+  .flow-page .flow-reviews .reviews-lead { max-width:none; color:#62508F; font-family:var(--font); }
+  .flow-page .flow-reviews .reviews-list { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; }
+  .flow-page .flow-reviews .review-card,
+  .flow-page .flow-reviews .review-card:hover { padding:0; border:0; background:transparent; box-shadow:none; border-radius:24px; transition:none; }
+  .flow-page .flow-reviews .review-voice-surface { position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; gap:16px; height:100%; padding:clamp(22px,2.3vw,42px) clamp(18px,1.8vw,32px); overflow:hidden; border:1px solid #ffffffd9; border-radius:24px; background:linear-gradient(125deg,#ffffff8c,#f4f1f84d 42%,#d9c9ed47 74%,#ffffff80); box-shadow:inset 1px 1px 1px #fff,inset -1px -1px 2px #81709c70,inset 0 18px 26px #ffffff4d,inset 0 -12px 24px #b9a3db26,0 12px 30px #62508f24,0 0 24px #cfbdeb38; backdrop-filter:blur(10px) saturate(1.1); -webkit-backdrop-filter:blur(10px) saturate(1.1); text-align:center; font-family:var(--font); }
+  .flow-page .flow-reviews .review-voice-surface::after { content:''; position:absolute; inset:-50%; pointer-events:none; background:linear-gradient(115deg,transparent 40%,#ffffff08 45%,#fff9 50%,#e3d9f433 55%,transparent 60%); transform:translateX(-75%); opacity:0; }
+  .flow-page .flow-reviews .review-silver-quotes { display:block; height:52px; font:600 100px/.95 var(--font); background:linear-gradient(120deg,#62508f,#fff 30%,#9c91ae 48%,#fff 63%,#b3a3ce); background-size:220% 100%; background-clip:text; -webkit-background-clip:text; color:transparent; filter:drop-shadow(0 2px 1px #fff) drop-shadow(0 3px 3px #62508f26); }
+  .flow-page .flow-reviews .review-focus { color:#62508F; }
+  .flow-page .flow-reviews .review-quote p { color:#0D0C14; font-family:var(--font); line-height:1.6; }
+  .flow-page .flow-reviews .review-quote p::before,
+  .flow-page .flow-reviews .review-quote p::after { content:none; }
+  .flow-page .flow-reviews .review-meta { width:100%; border-color:#a99ab247; padding-top:14px; gap:5px; }
+  .flow-page .flow-reviews .review-name { color:#62508F; font-weight:650; }
+  .flow-page .flow-reviews .review-role { color:#0D0C14; }
+}
+@media (min-width:1001px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .flow-page .flow-reviews .review-voice-surface[data-voice-touch='active']::after { animation:voice-silver-sheen 1.3s ease-out both; }
+  .flow-page .flow-reviews .review-voice-surface[data-voice-touch='active'] .review-silver-quotes { animation:voice-quote-light 1.5s ease-in-out both; }
+}
+@keyframes voice-silver-sheen { 0% {transform:translateX(-75%);opacity:0;} 20% {opacity:.65;} 100% {transform:translateX(75%);opacity:0;} }
+@keyframes voice-quote-light { from {background-position:0% 50%;} to {background-position:100% 50%;} }
+
+/* Crystal facets and floating quote medallions; preserve the established text layout. */
+@media (min-width:1001px) {
+  .flow-page .flow-reviews .review-voice-surface {
+    padding-top:calc(clamp(22px,2.3vw,42px) + 68px);
+    overflow:visible;
+    border:1px solid #ffffffed;
+    background:linear-gradient(128deg,#fffdf6a6 0%,#ede4f8b3 24%,#d6c4ec99 58%,#eee4f6b8 82%,#ffffffb3 100%);
+    box-shadow:inset 2px 2px 2px #fff,inset -2px -2px 3px #83709199,
+      inset 0 0 0 4px #ffffff40,inset 0 0 0 5px #a798bb40,
+      inset 8px 9px 14px #ffffff7a,inset -7px -8px 16px #9d82bf38,
+      0 17px 25px -8px #62508f59,0 28px 42px -12px #9980bd66,
+      0 2px 4px #62508f33;
+  }
+  .flow-page .flow-reviews .review-voice-surface::before {
+    content:'';position:absolute;inset:5px;z-index:-1;pointer-events:none;border-radius:19px;
+    border:1px solid #ffffffa6;
+    background:linear-gradient(135deg,#ffffff70,transparent 22%,transparent 77%,#ffffff50);
+    box-shadow:inset 1px 1px 2px #fff,inset -1px -1px 2px #62508f52;
+  }
+  .flow-page .flow-reviews .review-voice-surface::after {
+    inset:0;border-radius:23px;
+    background:linear-gradient(115deg,transparent 28%,#ffffff0a 40%,#ffffff80 50%,#e3d9f438 60%,transparent 72%);
+  }
+  .flow-page .flow-reviews .review-silver-quotes {
+    position:absolute;left:50%;top:0;transform:translate(-50%,-48%);
+    display:grid;place-items:center;width:80px;height:80px;
+    border:1px solid #ffffffed;border-radius:50%;
+    background:conic-gradient(from 140deg,#88729e,#fdfbff 15%,#b5a0cc 28%,#f8f3ff 43%,#8f79ad 60%,#e6d7f4 75%,#fff 88%,#88729e);
+    color:#62508F;font:650 76px/1 var(--font);padding-top:21px;
+    background-clip:border-box;-webkit-background-clip:border-box;
+    filter:none;text-shadow:0 1px 1px #fff,0 -1px 1px #45355766;
+    box-shadow:inset 2px 2px 3px #fff,inset -3px -3px 5px #62508f80,inset 0 0 0 5px #ffffff66,
+      inset 0 0 0 6px #85709766,0 7px 13px #62508f40,0 2px 3px #fff9;
+    transition:transform .7s cubic-bezier(.2,.7,.2,1),box-shadow .7s ease;
+  }
+  .flow-page .flow-reviews .review-silver-quotes::before {
+    content:'';position:absolute;inset:8px;border:1px solid #fff9;border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at 32% 18%,#ffffffb3,transparent 55%);
+    box-shadow:inset 0 -5px 10px #62508f26;
+  }
+  .flow-page .flow-reviews .review-silver-quotes::after {
+    content:'';position:absolute;inset:2px;border-radius:50%;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,#ffffffc9 49%,transparent 68%);opacity:0;
+  }
+  .flow-page .flow-reviews .review-name {font-size:clamp(17px,1.35vw,21px);font-weight:700;color:#62508F;}
+}
+@media (min-width:1001px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .flow-page .flow-reviews .review-voice-surface[data-voice-touch='active'] .review-silver-quotes {
+    animation:none;transform:translate(-50%,calc(-48% - 5px));
+    box-shadow:inset 2px 2px 3px #fff,inset -3px -3px 5px #62508f80,inset 0 0 0 5px #ffffff66,
+      inset 0 0 0 6px #85709766,0 11px 17px #62508f47,0 0 15px #f4f1f899;
+  }
+  .flow-page .flow-reviews .review-voice-surface[data-voice-touch='active'] .review-silver-quotes::after {animation:voice-medallion-light 1.25s ease-in-out both;}
+}
+@keyframes voice-medallion-light {0% {opacity:0;background-position:-80px 0;} 35% {opacity:.8;} 100% {opacity:0;background-position:80px 0;}}
