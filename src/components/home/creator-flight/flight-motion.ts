@@ -1,6 +1,13 @@
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const ease=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+/** A reversible passage through the clear right gutter of the desktop biography. */
+export function aboutFlightPose(pose:{x:number;y:number;r:number},bounds:{right:number;top:number;bottom:number;width:number},width:number,height:number){
+ if(width<=1000)return pose;
+ const weight=ease((height*1.2-bounds.top)/(height*.35))*ease((bounds.bottom+height*.2)/(height*.3));
+ const radius=Math.min(48,Math.max(28,bounds.width*.023));
+ return {x:mix(pose.x,bounds.right-radius-10,weight),y:mix(pose.y,height*.87,weight),r:mix(pose.r,radius,weight)};
+}
 export type FlightLayout={start:number;releaseEnd:number;end:number};
 export function flightLayout(heroStart:number,heldHeight:number,servicesTop:number,servicesBottom:number,height:number):FlightLayout{
  const start=heroStart+1;

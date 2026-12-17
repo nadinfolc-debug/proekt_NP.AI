@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {asset} from "../../../lib/asset";
 import {getGsap} from '../../../lib/gsap';
-import {flightLayout,flightPose} from './flight-motion';
+import {aboutFlightPose,flightLayout,flightPose} from './flight-motion';
 import "./video-flight.css";
 
 type Track={width:number;height:number;duration:number;samples:number[][]};
@@ -62,7 +62,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const ctx=orb.current?.getContext("2d");
   if(orb.current){orb.current.width=orb.current.height=size;}
   let currentScroll=scrollY,layoutDirty=true;
-  const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services');
+  const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services'),about=document.querySelector<HTMLElement>('.flow-about');
   let layout=flightLayout(0,innerHeight*.38,innerHeight,innerHeight*2,innerHeight);
   const invalidate=()=>{layoutDirty=true;};
   const observer=new ResizeObserver(invalidate);observer.observe(slot);observer.observe(hero);if(services)observer.observe(services);
@@ -137,6 +137,11 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
      currentX=mix(currentX,center.left,orbitWeight);
      currentY=mix(currentY,center.top+scrollLag,orbitWeight);
      currentR=mix(currentR,Math.min(112,Math.max(72,serviceBounds.height*.145)),orbitWeight);
+    }
+    if(w>1000&&about){
+     const rect=about.getBoundingClientRect(),lag=scrollY-currentScroll;
+     const passage=aboutFlightPose({x:currentX,y:currentY,r:currentR},{right:rect.right,top:rect.top+lag,bottom:rect.bottom+lag,width:rect.width},w,h);
+     currentX=passage.x;currentY=passage.y;currentR=passage.r;
     }
     // The original sphere stays in her hands. A separate glass sphere emerges on scroll.
     const separation=Math.hypot(currentX-handX,currentY-handY)/Math.max(1,handR,currentR);

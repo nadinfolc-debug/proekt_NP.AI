@@ -5,12 +5,21 @@ import { useSectionId } from "../../lib/useSectionId";
 import { ScrollReveal } from "../ScrollReveal";
 import { SectionBackdrop } from "../SectionBackdrop";
 import './liquid-about.css';
+import { scrollToSection } from '../../lib/scroll';
+import { contactChannels } from '../../data/contacts';
+import { useRef } from 'react';
+import { useAboutLiquidTouch } from './useAboutLiquidTouch';
+import { useAboutLiquidReveal } from './useAboutLiquidReveal';
 
 export function AboutSection() {
   const sectionId = useSectionId("about");
+  const section = useRef<HTMLElement>(null);
+  useAboutLiquidTouch(section);
+  useAboutLiquidReveal(section);
 
   return (
     <section
+      ref={section}
       className="section about flow-panel flow-about"
       id={sectionId}
       aria-labelledby="about-section-title"
@@ -20,6 +29,27 @@ export function AboutSection() {
       <figure className="about-chair-portrait">
         <img src={asset('media/liquid-about/portrait-chair.png')} alt="Надежда Приколота в серебристом кресле" width={1198} height={1313} loading="lazy" decoding="async"/>
       </figure>
+      <div className="about-desktop-bio">
+        <div className="about-bio-copy">
+        <h3>Надежда</h3>
+        <p className="about-bio-subtitle">AI-контент и цифровые решения</p>
+        <div className="about-bio-text">
+          <p>С мая 2024 года я работаю с искусственным интеллектом, объединяя творчество, дизайн и современные технологии.</p>
+          <p>За это время я создала более тысячи видеороликов и множество уникальных изображений. Сегодня расширяю направления своей деятельности, создавая сайты, приложения и интерактивные цифровые решения.</p>
+          <p>К каждому проекту подхожу индивидуально, внимательно отношусь к деталям и особенностям бизнеса.</p>
+          <p className="about-bio-final">Для меня искусственный интеллект — не просто инструмент, а возможность воплощать идеи, которые ещё вчера казались невозможными.</p>
+        </div>
+        </div>
+        <ul className="about-bio-stats">
+          <li><strong>2024</strong><span>В сфере AI с мая</span></li>
+          <li><strong>1000+</strong><span>Созданных видеороликов</span></li>
+          <li><strong>∞</strong><span>Созданных изображений</span></li>
+        </ul>
+        <div className="about-bio-actions">
+          <button type="button" className="hero-cta about-bio-discuss" onClick={()=>scrollToSection('discuss')}>Обсудить проект <span className="hero-cta-arrow" aria-hidden="true">↗</span></button>
+          {contactChannels.filter(channel=>channel.label==='Telegram'||channel.label==='VK'||channel.label==='ВКонтакте').map(channel=><a key={channel.label} className="hero-channel" href={channel.href} target="_blank" rel="noopener noreferrer">{channel.label==='ВКонтакте'?'VK':channel.label}</a>)}
+        </div>
+      </div>
 
       <div className="container about-container">
         <ScrollReveal delay={30}>
