@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n/language';
 import { CtaBand } from "../components/CtaBand";
 import { FlowRise } from "../components/FlowRise";
 import { AboutSection } from "../components/home/AboutSection";
@@ -7,15 +8,12 @@ import { Hero } from "../components/home/Hero";
 import { ProjectsSection } from "../components/home/ProjectsSection";
 import { ReviewsSection } from "../components/home/ReviewsSection";
 import { Seo } from "../components/Seo";
-
-const description =
-  "Нейрофото, нейровидео, контент и сайты для бизнеса, брендов и личных проектов — от кадра до цельной подачи.";
-
+const description = "Нейрофото, нейровидео, контент и сайты для бизнеса, брендов и личных проектов — от кадра до цельной подачи.";
 export function HomePage() {
-  return (
-    <FlowRise>
+    useLanguage();
+    return (<FlowRise>
       <div className="flow-page">
-        <Seo title="NP.AI Prikolota — AI-визуал, контент и сайты" description={description} />
+        <Seo title={t("NP.AI Prikolota — AI-визуал, контент и сайты")} description={description}/>
 
         <div className="flow-slot flow-slot-hero">
           <Hero />
@@ -45,6 +43,5 @@ export function HomePage() {
           <CtaBand />
         </div>
       </div>
-    </FlowRise>
-  );
+    </FlowRise>);
 }

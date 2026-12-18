@@ -43,7 +43,7 @@
   .flow-page .flow-cta .cta-field :is(input,select) {min-height:42px;padding-block:9px;}
 }
 @media (min-width:1001px) {
-  .flow-page :is(.flow-about,.flow-faq,.flow-reviews,.flow-cta) {scroll-margin-top:152px;}
+  .flow-page :is(.flow-about,.flow-faq,.flow-reviews,.flow-cta) {scroll-margin-top:64px;}
   .flow-page :is(.flow-help,.flow-projects) {scroll-margin-top:64px;}
 }
 @media (min-width:1001px) and (prefers-reduced-motion:reduce) {

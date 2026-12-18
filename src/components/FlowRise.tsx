@@ -2,8 +2,8 @@ import { useEffect, type ReactNode } from "react";
 import { getGsap } from "../lib/gsap";
 
 /**
- * Makes home flow panels rise into place on scroll via GSAP ScrollTrigger.
- * Skips sticky hero/help panels (transform would break position:sticky).
+ * Desktop backgrounds stay in document flow; only their foreground rises.
+ * Mobile retains its existing sheet animation. Hero/help are not targeted.
  */
 export function FlowRise({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -14,12 +14,16 @@ export function FlowRise({ children }: { children: ReactNode }) {
       ".flow-page .flow-about, .flow-page .flow-faq, .flow-page .flow-reviews, .flow-page .flow-cta",
     );
 
+    const media = gsap.matchMedia();
+    media.add({ desktop: '(min-width:1001px)', mobile: '(max-width:1000px)' }, (context) => {
+    const desktop = Boolean(context.conditions?.desktop);
     const tweens = panels.map((panel) => {
       const sticky = getComputedStyle(panel).position === "sticky";
-      // Sticky panels: animate inner content only so pin/sticky stays intact.
-      const target = sticky
+      // Never translate/fade a desktop background: slot spacing cannot cancel transforms.
+      const target = desktop || sticky
         ? panel.querySelector<HTMLElement>(":scope > .container, :scope > .about-container") || panel
         : panel;
+      if (desktop && target === panel) return null;
 
       return gsap.fromTo(
         target,
@@ -40,11 +44,14 @@ export function FlowRise({ children }: { children: ReactNode }) {
 
     return () => {
       tweens.forEach((tween) => {
+        if (!tween) return;
         tween.scrollTrigger?.kill();
         tween.kill();
       });
       ScrollTrigger.refresh();
     };
+    });
+    return () => media.revert();
   }, []);
 
   return children;

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {transform} from 'esbuild';
+import fs from 'node:fs/promises';
+const source=await fs.readFile('src/i18n/en.ts','utf8');
+const {code}=await transform(source,{loader:'ts',format:'esm'});
+const {english}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+for(const key of ['Услуги','Проекты','Обо мне','Отзывы','Частые вопросы','Имя','Отправить заявку','Обсудим ваш проект'])assert.ok(english[key]&&!/[А-Яа-я]/.test(english[key]),key);
+for(const [key,value] of Object.entries(english))assert.ok(value.trim(),key);
+const form=await fs.readFile('src/components/LeadForm.tsx','utf8');
+assert.match(form,/value=\{service\}/);assert.match(form,/value=\{contactMethod\}/);assert.match(form,/notifyAdmin/);
+console.log(`PASS: ${Object.keys(english).length} translations; canonical form values and submission preserved`);
