@@ -27,7 +27,7 @@ export function FlowRise({ children }: { children: ReactNode }) {
 
       return gsap.fromTo(
         target,
-        { y: sticky ? 36 : 88, opacity: sticky ? 1 : 0.92 },
+        { y: desktop ? 0 : sticky ? 36 : 88, opacity: sticky ? 1 : 0.92 },
         {
           y: 0,
           opacity: 1,

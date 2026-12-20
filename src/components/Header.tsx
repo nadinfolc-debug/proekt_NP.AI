@@ -14,6 +14,15 @@ export function Header() {
     const [activeSection, setActiveSection] = useState<string>("");
     const buttonRef = useRef<HTMLButtonElement>(null);
     useEffect(() => {
+        const header = document.getElementById('site-header');
+        if (!header) return;
+        const measure = () => document.documentElement.style.setProperty('--actual-header', `${header.getBoundingClientRect().height}px`);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(header);
+        return () => { observer.disconnect(); document.documentElement.style.removeProperty('--actual-header'); };
+    }, []);
+    useEffect(() => {
         setOpen(false);
     }, [location.pathname, location.key]);
     useEffect(() => {
