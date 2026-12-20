@@ -13,8 +13,8 @@
   .flow-page .section.flow-about {display:grid;grid-template-columns:47% 53%;grid-template-rows:auto 1fr;align-items:center;align-content:center;padding:clamp(16px,2dvh,28px) 4%;column-gap:0;row-gap:12px;}
   .flow-page .flow-about > .about-container {grid-column:1/-1;grid-row:1;padding:0;width:100%;}
   .flow-page .flow-about .about-section-title {margin:0;font-size:clamp(34px,4.5dvh,50px);}
-  .flow-page .flow-about > .about-chair-portrait {position:relative;grid-column:1;grid-row:2;left:auto;bottom:auto;width:83%;max-height:none;align-self:end;justify-self:center;margin:0 0 12px;}
-  .flow-page .flow-about .about-chair-portrait img {display:block;width:100%;height:auto;max-height:calc(var(--usable-height) - 100px);object-fit:contain;object-position:center bottom;}
+  .flow-page .flow-about > .about-chair-portrait {position:relative;grid-column:1;grid-row:2;left:auto;bottom:auto;width:min(68%,calc((var(--usable-height) - 170px) * .912415));max-height:none;align-self:end;justify-self:center;margin:0 0 28px;}
+  .flow-page .flow-about .about-chair-portrait img {display:block;width:100%;height:auto;object-fit:contain;object-position:center bottom;}
   .flow-page .flow-about > .about-desktop-bio {position:relative;grid-column:2;grid-row:2;left:auto;right:auto;top:auto;width:100%;max-width:760px;justify-self:center;padding:0 2%;}
   .flow-page .flow-about .about-desktop-bio h3 {font-size:clamp(28px,3.8dvh,40px);margin-bottom:5px;}
   .flow-page .flow-about .about-desktop-bio .about-bio-subtitle {font-size:clamp(15px,1.7dvh,19px);margin-bottom:12px;}
