@@ -62,6 +62,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const ctx=orb.current?.getContext("2d");
   if(orb.current){orb.current.width=orb.current.height=size;}
   let currentScroll=scrollY,layoutDirty=true;
+  let projectAlpha=1,lastCard:Element|null=null,reactionAt=-10000;
   const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services'),about=document.querySelector<HTMLElement>('.flow-about');
   let layout=flightLayout(0,innerHeight*.38,innerHeight,innerHeight*2,innerHeight);
   const invalidate=()=>{layoutDirty=true;};
@@ -138,6 +139,36 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
      currentY=mix(currentY,center.top+scrollLag,orbitWeight);
      currentR=mix(currentR,Math.min(112,Math.max(72,serviceBounds.height*.145)),orbitWeight);
     }
+    let projectWeight=0;
+    if(w>1000&&services){
+     const projects=document.querySelector<HTMLElement>('.liquid-projects');
+     const center=services.querySelector<HTMLElement>('.services-orbit-center');
+     if(projects&&center){
+      const pr=projects.getBoundingClientRect(),sr=services.getBoundingClientRect(),cr=center.getBoundingClientRect();
+      const lag=scrollY-currentScroll,header=document.getElementById('site-header')?.getBoundingClientRect().bottom??52;
+      const progress=smooth(h,header,pr.top+lag);
+      const exit=about?smooth(h*.85,h*.15,about.getBoundingClientRect().top+lag):0;
+      projectWeight=progress*(1-exit);
+      if(progress>0&&exit<1){
+       const baseR=Math.min(112,Math.max(72,sr.height*.145));
+       const cards=Array.from(projects.querySelectorAll<HTMLElement>('.projects-carousel-card:not([aria-hidden="true"])'));
+       const right=cards.length?Math.max(...cards.map(card=>card.getBoundingClientRect().right)):pr.left+w*.76;
+       const gap=Math.max(0,Math.min(pr.right,w)-32-right-24);
+       const endR=Math.min(baseR*.73,gap/2),endX=Math.min(w,pr.right)-32-endR;
+       const endY=Math.min(h,pr.bottom+lag)-40-endR;
+       const t=progress,u=1-t,startY=cr.top+lag;
+       const x=u*u*u*cr.left+3*u*u*t*w*.8+3*u*t*t*w*.94+t*t*t*endX;
+       const y=u*u*u*startY+3*u*u*t*(header+h*.25)+3*u*t*t*(endY-h*.18)+t*t*t*endY;
+       currentX=mix(currentX,x,1-exit);currentY=mix(currentY,y+Math.sin(now/950)*6*progress,1-exit);
+       const card=projects.querySelector('.projects-carousel-card.is-active');
+       if(card&&lastCard&&card!==lastCard)reactionAt=now;lastCard=card;
+       const pulse=Math.max(0,1-(now-reactionAt)/1000);
+       currentR=mix(currentR,mix(baseR,endR,progress)*(1+.06*Math.sin(pulse*Math.PI)),1-exit);
+       const hidden=!!projects.querySelector('.gallery-category-view')||!!document.querySelector('[role="dialog"]')||gap<48;
+       projectAlpha=mix(projectAlpha,hidden?0:1,1-Math.exp(-dt*7));
+      }
+     }
+    }
     if(w>1000&&about){
      const rect=about.getBoundingClientRect(),lag=scrollY-currentScroll;
      const passage=aboutFlightPose({x:currentX,y:currentY,r:currentR},{right:rect.right,top:rect.top+lag,bottom:rect.bottom+lag,width:rect.width},w,h);
@@ -147,7 +178,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
     const separation=Math.hypot(currentX-handX,currentY-handY)/Math.max(1,handR,currentR);
     const handoff=isolated.readyState>=2?smooth(.15,.85,separation)*smooth(0,.18,pose.departure):0;
     const fadeBeforeForm=smooth(h*.15,h*.85,contactTop);
-    orb.current.style.opacity=String(handoff*fadeBeforeForm);
+    orb.current.style.opacity=String(handoff*fadeBeforeForm*mix(1,projectAlpha,projectWeight));
     orb.current.style.width=orb.current.style.height=`${currentR*2}px`;
     orb.current.style.transform=`translate3d(${currentX-currentR}px,${currentY-currentR}px,0)`;
     wrapper.dataset.flight=pose.progress.toFixed(4);wrapper.dataset.handoff=handoff.toFixed(3);wrapper.dataset.orbMode=sourcePacked?"packed":"alpha";

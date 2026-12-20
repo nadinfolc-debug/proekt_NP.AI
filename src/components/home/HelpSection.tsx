@@ -7,8 +7,10 @@ import { useSectionId } from '../../lib/useSectionId';
 import { scrollToSection } from '../../lib/scroll';
 import './liquid-services.css';
 import { useHeroServicesBlend } from './useHeroServicesBlend';
+import { useOrbitEnergy } from './useOrbitEnergy';
 export function HelpSection() {
     useHeroServicesBlend();
+    useOrbitEnergy();
     useLanguage();
     const sectionId = useSectionId('help'), panel = useRef<HTMLDivElement>(null), returnFocus = useRef<HTMLElement | null>(null);
     const [selected, setSelected] = useState<number | null>(null), [hovered, setHovered] = useState<number | null>(null);

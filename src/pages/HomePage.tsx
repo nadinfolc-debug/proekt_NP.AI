@@ -8,8 +8,10 @@ import { Hero } from "../components/home/Hero";
 import { ProjectsSection } from "../components/home/ProjectsSection";
 import { ReviewsSection } from "../components/home/ReviewsSection";
 import { Seo } from "../components/Seo";
+import { useDesktopPaging } from '../lib/useDesktopPaging';
 const description = "Нейрофото, нейровидео, контент и сайты для бизнеса, брендов и личных проектов — от кадра до цельной подачи.";
 export function HomePage() {
+    useDesktopPaging();
     useLanguage();
     return (<FlowRise>
       <div className="flow-page">

@@ -1,0 +1,6 @@
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){
+ .orbit-energy{position:absolute;width:24px;height:24px;translate:-50% -50%;overflow:visible;filter:drop-shadow(0 0 5px #B5A4F5);opacity:0;pointer-events:none;}
+ .liquid-services .service-exhibit:not(:hover):not(:focus-within) .service-object{scale:calc(1 + var(--energy,0)*.03);filter:drop-shadow(0 0 calc(var(--energy,0)*16px) #B5A4F580);transition:scale .5s ease,filter .5s ease;}
+ .liquid-services .services-orbit-center{translate:0 var(--orbit-bob,0px);}
+ .liquid-services .services-orbit-center::after{content:"";position:absolute;width:200px;height:200px;translate:-50% -50%;border-radius:50%;background:radial-gradient(ellipse,#F4F1F8,#B5A4F5 35%,#62508F44 60%,transparent 72%);opacity:var(--orbit-breath,0);filter:blur(20px);}
+}
