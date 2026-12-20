@@ -1,8 +1,14 @@
 @media(min-width:1001px) and (prefers-reduced-motion:no-preference) {
   .flow-page .flow-help.liquid-services {
     --blend-edge:0%;--blend-haze:0;
+  }
+  .flow-page .flow-help.liquid-services > picture {
+    position:absolute;inset:0;pointer-events:none;
     mask-image:linear-gradient(to bottom,transparent 0%,#000 var(--blend-edge),#000 100%);
     -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 var(--blend-edge),#000 100%);
+  }
+  .flow-page .flow-help.liquid-services :is(.services-heading,.services-art) {
+    opacity:var(--blend-content,1);
   }
   .flow-page .flow-help.liquid-services::after {
     content:"";position:absolute;inset:0;pointer-events:none;z-index:1;

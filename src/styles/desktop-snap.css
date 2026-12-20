@@ -12,6 +12,11 @@
     min-height:calc(100dvh - var(--actual-header,var(--header)));
   }
   html:has(.flow-page) footer {scroll-snap-align:end;}
+  /* Sticky targets change their visual snap coordinate while scrolling.
+     Keep the first two snap targets in normal flow, with stable slot origins. */
+  html:has(.flow-page) .flow-page :is(.flow-hero,.flow-help.liquid-services) {
+    position:relative;top:auto;scroll-snap-stop:always;
+  }
   /* Do not move the page behind a lightbox or while editing a form. */
   html:has(.flow-page):has([role="dialog"],input:focus,textarea:focus,select:focus) {
     scroll-snap-type:none;
