@@ -1,0 +1,22 @@
+/* Native snapping shares the header offset with menu navigation. Oversized
+   snap areas remain freely scrollable between their leading/trailing edges. */
+@media (min-width:1001px) {
+  html:has(.flow-page) {
+    scroll-snap-type:y mandatory;
+    scroll-padding-top:var(--actual-header,var(--header));
+  }
+  html:has(.flow-page) .flow-page .flow-panel {
+    scroll-snap-align:start;
+    scroll-snap-stop:normal;
+    scroll-margin-top:0;
+    min-height:calc(100dvh - var(--actual-header,var(--header)));
+  }
+  html:has(.flow-page) footer {scroll-snap-align:end;}
+  /* Do not move the page behind a lightbox or while editing a form. */
+  html:has(.flow-page):has([role="dialog"],input:focus,textarea:focus,select:focus) {
+    scroll-snap-type:none;
+  }
+}
+@media (min-width:1001px) and (prefers-reduced-motion:reduce) {
+  html:has(.flow-page) {scroll-snap-type:y proximity;scroll-behavior:auto;}
+}
