@@ -6,6 +6,7 @@ import {aboutFlightPose,flightLayout,flightPose} from './flight-motion';
 import "./video-flight.css";
 import { createAboutOrbit } from './about-orbit';
 import { createFaqOrbit } from './faq-orbit';
+import { createReviewsOrbit } from './reviews-orbit';
 
 type Track={width:number;height:number;duration:number;samples:number[][]};
 type Tracks={desktop:Track;mobile:Track};
@@ -66,6 +67,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   let currentScroll=scrollY,layoutDirty=true;
   const aboutOrbit=createAboutOrbit();
   const faqOrbit=createFaqOrbit();
+  const reviewsOrbit=createReviewsOrbit();
   let projectAlpha=1;
   let orbitProgress=0;
   const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services'),about=document.querySelector<HTMLElement>('.flow-about');
@@ -191,6 +193,11 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
     const faq=document.querySelector<HTMLElement>('.flow-faq');
     if(w>1000&&faq){
      const next=faqOrbit(faq,{x:currentX,y:currentY,r:currentR},now,w,h);
+     currentX=next.x;currentY=next.y;currentR=next.r;
+    }
+    const reviews=document.querySelector<HTMLElement>('.flow-reviews');
+    if(w>1000&&reviews){
+     const next=reviewsOrbit(reviews,{x:currentX,y:currentY,r:currentR},now,w,h);
      currentX=next.x;currentY=next.y;currentR=next.r;
     }
     // The original sphere stays in her hands. A separate glass sphere emerges on scroll.
