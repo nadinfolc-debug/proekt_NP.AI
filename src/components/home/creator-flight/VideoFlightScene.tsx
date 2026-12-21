@@ -64,7 +64,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   if(orb.current){orb.current.width=orb.current.height=size;}
   let currentScroll=scrollY,layoutDirty=true;
   const aboutOrbit=createAboutOrbit();
-  let projectAlpha=1,lastCard:Element|null=null,reactionAt=-10000;
+  let projectAlpha=1;
   let orbitProgress=0;
   const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services'),about=document.querySelector<HTMLElement>('.flow-about');
   let layout=flightLayout(0,innerHeight*.38,innerHeight,innerHeight*2,innerHeight);
@@ -150,7 +150,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
       const pr=projects.getBoundingClientRect(),sr=services.getBoundingClientRect(),cr=center.getBoundingClientRect();
       const lag=scrollY-currentScroll,header=document.getElementById('site-header')?.getBoundingClientRect().bottom??52;
       const progress=smooth(h,header,pr.top+lag);
-      orbitProgress+=Math.max(-dt/2.3,Math.min(dt/2.3,progress-orbitProgress));
+      orbitProgress+=Math.max(-dt/(2.3/.7),Math.min(dt/(2.3/.7),progress-orbitProgress));
       const exit=about?smooth(h*.85,h*.15,about.getBoundingClientRect().top+lag):0;
       projectWeight=progress*(1-exit);
       if((progress>0||orbitProgress>0)&&exit<1){
@@ -158,11 +158,11 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
        const cards=Array.from(projects.querySelectorAll<HTMLElement>('.projects-carousel-card:not([aria-hidden="true"])'));
        const right=cards.length?Math.max(...cards.map(card=>card.getBoundingClientRect().right)):pr.left+w*.76;
        const gap=Math.max(0,Math.min(pr.right,w)-32-right-24);
-       const endR=Math.min(baseR*.6,gap/2),endX=Math.min(w,pr.right)-32-endR;
+       const endR=baseR,endX=Math.min(w,pr.right)-32-endR;
        const endY=Math.min(h,pr.bottom+lag)-40-endR;
        const gallery=projects.querySelector<HTMLElement>('.projects-carousel');
        const gr=gallery?.getBoundingClientRect()??pr;
-       const flightR=Math.min(baseR*.6,Math.max(12,gap/2));
+       const flightR=baseR;
        const left=Math.max(32+flightR,gr.left-flightR-24);
        const top=Math.max(header+flightR+24,gr.top-flightR-24);
        const bottom=Math.min(h-flightR-40,gr.bottom+flightR+24);
@@ -175,11 +175,8 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
        const a=points[Math.max(0,segment-1)],b=points[segment],c=points[segment+1],d=points[Math.min(points.length-1,segment+2)];
        const curve=(v:'x'|'y')=>.5*((2*b[v])+(-a[v]+c[v])*k+(2*a[v]-5*b[v]+4*c[v]-d[v])*k*k+(-a[v]+3*b[v]-3*c[v]+d[v])*k*k*k);
        const x=curve('x'),y=curve('y');
-       currentX=mix(currentX,x,1-exit);currentY=mix(currentY,y+Math.sin(now/1100)*4*t,1-exit);
-       const card=projects.querySelector('.projects-carousel-card.is-active');
-       if(card&&lastCard&&card!==lastCard)reactionAt=now;lastCard=card;
-       const pulse=Math.max(0,1-(now-reactionAt)/1000);
-       currentR=mix(currentR,mix(baseR,endR,t)*(1-.08*Math.sin(t*Math.PI))*(1+.06*Math.sin(pulse*Math.PI)),1-exit);
+       currentX=mix(currentX,x,1-exit);currentY=mix(currentY,y,1-exit);
+       currentR=mix(currentR,baseR,1-exit);
        const hidden=!!projects.querySelector('.gallery-category-view')||!!document.querySelector('[role="dialog"]')||gap<48;
        projectAlpha=mix(projectAlpha,hidden?0:1,1-Math.exp(-dt*7));
       }
