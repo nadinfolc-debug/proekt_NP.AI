@@ -150,34 +150,30 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
       const pr=projects.getBoundingClientRect(),sr=services.getBoundingClientRect(),cr=center.getBoundingClientRect();
       const lag=scrollY-currentScroll,header=document.getElementById('site-header')?.getBoundingClientRect().bottom??52;
       const progress=smooth(h,header,pr.top+lag);
-      orbitProgress+=Math.max(-dt/(2.3/.7),Math.min(dt/(2.3/.7),progress-orbitProgress));
+      orbitProgress+=Math.max(-dt/(2.3/.7/.75),Math.min(dt/(2.3/.7/.75),progress-orbitProgress));
+      if(Math.abs(orbitProgress-progress)<.0001)orbitProgress=progress;
       const exit=about?smooth(h*.85,h*.15,about.getBoundingClientRect().top+lag):0;
       projectWeight=progress*(1-exit);
       if((progress>0||orbitProgress>0)&&exit<1){
        const baseR=Math.min(112,Math.max(72,sr.height*.145));
-       const cards=Array.from(projects.querySelectorAll<HTMLElement>('.projects-carousel-card:not([aria-hidden="true"])'));
-       const right=cards.length?Math.max(...cards.map(card=>card.getBoundingClientRect().right)):pr.left+w*.76;
-       const gap=Math.max(0,Math.min(pr.right,w)-32-right-24);
        const endR=baseR,endX=Math.min(w,pr.right)-32-endR;
        const endY=Math.min(h,pr.bottom+lag)-40-endR;
-       const gallery=projects.querySelector<HTMLElement>('.projects-carousel');
-       const gr=gallery?.getBoundingClientRect()??pr;
        const flightR=baseR;
-       const left=Math.max(32+flightR,gr.left-flightR-24);
-       const top=Math.max(header+flightR+24,gr.top-flightR-24);
-       const bottom=Math.min(h-flightR-40,gr.bottom+flightR+24);
-       const rightX=Math.min(w-flightR-32,gr.right+flightR+24);
+       // Stable section-relative waypoints; carousel springs must never steer the orb.
+       const left=pr.left+32+flightR;
+       const top=Math.max(header+flightR+16,pr.top+lag+flightR+16);
+       const bottom=Math.min(h-flightR-40,pr.bottom+lag-flightR-40);
        const startY=cr.top+lag;
-       const points=[{x:cr.left,y:startY},{x:left,y:mix(top,bottom,.4)},{x:left,y:top},{x:rightX,y:top},{x:rightX,y:bottom},{x:mix(left,rightX,.7),y:bottom},{x:endX,y:endY}];
+       const points=[{x:cr.left,y:startY},{x:w*.42,y:top},{x:left+flightR,y:top+flightR*.5},{x:left,y:mix(top,bottom,.55)},{x:left+flightR*.6,y:bottom-flightR*.2},{x:w*.48,y:bottom},{x:endX,y:endY}];
        const t=orbitProgress*orbitProgress*(3-2*orbitProgress);
        const segment=Math.min(points.length-2,Math.floor(t*(points.length-1)));
        const k=t*(points.length-1)-segment;
        const a=points[Math.max(0,segment-1)],b=points[segment],c=points[segment+1],d=points[Math.min(points.length-1,segment+2)];
        const curve=(v:'x'|'y')=>.5*((2*b[v])+(-a[v]+c[v])*k+(2*a[v]-5*b[v]+4*c[v]-d[v])*k*k+(-a[v]+3*b[v]-3*c[v]+d[v])*k*k*k);
-       const x=curve('x'),y=curve('y');
+       const x=orbitProgress===1?endX:curve('x'),y=orbitProgress===1?endY:curve('y');
        currentX=mix(currentX,x,1-exit);currentY=mix(currentY,y,1-exit);
        currentR=mix(currentR,baseR,1-exit);
-       const hidden=!!projects.querySelector('.gallery-category-view')||!!document.querySelector('[role="dialog"]')||gap<48;
+       const hidden=!!projects.querySelector('.gallery-category-view')||!!document.querySelector('[role="dialog"]');
        projectAlpha=mix(projectAlpha,hidden?0:1,1-Math.exp(-dt*7));
       }
      }
