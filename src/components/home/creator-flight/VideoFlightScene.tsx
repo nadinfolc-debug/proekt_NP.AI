@@ -127,7 +127,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    if(orbVisible)loadOrb();
    const shouldPause=pausedRef.current||reduced;
    if(shouldPause){if(!wasPaused)videos.forEach(v=>v.pause());}
-   else{if(backgroundVisible&&bufferedOnce){play(bg);}else{bg.pause();}if(orbVisible&&sourceAssigned){play(isolated);}else{isolated.pause();}}
+   else{if(backgroundVisible&&(w<=1000?bg.readyState>=2:bufferedOnce)){play(bg);}else{bg.pause();}if(orbVisible&&sourceAssigned){play(isolated);}else{isolated.pause();}}
    wasPaused=shouldPause;
    if(!reduced&&tracks&&ctx&&orb.current){
     const track=tracks[name],a=anchor(track,bg.currentTime);

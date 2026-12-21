@@ -1,5 +1,7 @@
 .hero-pause-icon{display:none;}
 @media(max-width:1000px){
+ .flow-hero .video-flight{top:var(--actual-header,var(--header));bottom:0;height:auto;}
+ .flow-hero .video-flight .flight-background,.flow-hero .video-flight .flight-still,.flow-hero .video-flight .flight-still img{object-fit:cover;object-position:center top;}
  .flow-page .flow-hero .hero-content{text-align:center;padding-inline:20px;padding-bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 56px));}
  .flow-hero .hero-intro{position:relative;isolation:isolate;transform:none;}
  .flow-hero .hero-intro::before{content:"";position:absolute;inset:-32px -20px -36px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,#0D0C14e6 0%,#241c3bc9 40%,#0D0C1466 65%,transparent 85%);filter:blur(14px);}

@@ -10,6 +10,11 @@ export function Hero() {
     const reduced = usePrefersReducedMotion();
     const [playing, setPlaying] = useState(true);
     const toggle = () => {
+        // Mobile browsers may require play() directly inside the user gesture.
+        if (window.innerWidth <= 1000) {
+            const video = document.querySelector<HTMLVideoElement>('.flight-background');
+            if (video) { if (playing) video.pause(); else void video.play().catch(() => {}); }
+        }
         setPlaying(value => !value);
     };
     return (<section className="hero flow-panel flow-hero" aria-labelledby="hero-title" data-creator="true" data-video-flight="true">
