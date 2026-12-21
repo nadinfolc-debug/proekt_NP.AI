@@ -157,6 +157,9 @@ export function Header() {
                   {t(item.label)}
                 </Link>)))}
             <Link className="nav-panel-social" to="/" onClick={(event) => goToSection(event, "discuss")}>{t(" \u041E\u0431\u0441\u0443\u0434\u0438\u0442\u044C \u043F\u0440\u043E\u0435\u043A\u0442 ")}</Link>
+            <a className="nav-panel-social" href={socialLinks.telegram.href} target="_blank" rel="noreferrer">
+              {t(socialLinks.telegram.label)}
+            </a>
             {t(socialLinks.vk.href ? (<a className="nav-panel-social" href={socialLinks.vk.href} target="_blank" rel="noreferrer">
                 {t(socialLinks.vk.label)}
               </a>) : null)}
