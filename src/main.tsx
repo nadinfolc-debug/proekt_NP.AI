@@ -5,6 +5,7 @@ import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles/desktop-fit.css";
 import "./styles/desktop-snap.css";
+import "./styles/mobile-header.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Не найден корневой элемент");

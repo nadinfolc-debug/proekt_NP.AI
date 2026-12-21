@@ -1,0 +1,21 @@
+@media(max-width:1000px){
+ html:root {--header:calc(60px + env(safe-area-inset-top,0px));scroll-padding-top:var(--actual-header,var(--header));}
+ .header,.header.is-solid,.header.is-over-hero,.header.is-menu-open{height:var(--header);padding:0;box-sizing:border-box;min-height:0;inset:0 0 auto;display:block;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #d4d5e14d;}
+ .header .header-bar,.header.is-menu-open .header-bar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px;width:100%;height:var(--header);min-height:0;box-sizing:border-box;padding:env(safe-area-inset-top,0px) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));}
+ .header .nav-desktop{display:none;}
+ .header .header-bar>.logo{align-self:center;margin:0;padding:0;gap:4px;min-width:0;min-height:44px;align-items:center;flex:1 1 auto;white-space:nowrap;}
+ .header .logo-main,.header .logo-sub{font-size:13px;}
+ .header .header-contacts,.header.is-menu-open .header-contacts{display:flex;flex:0 0 auto;margin:0;gap:0;}
+ .header .header-contacts>.theme-toggle{display:none;}
+ .header .header-contacts>button{display:none;}
+ .header .language-toggle{display:flex;padding:0;gap:0;}
+ .header .language-toggle button{min-width:44px;min-height:44px;width:44px;height:44px;padding:0;}
+ .header .language-toggle>span{display:none;}
+ .header .menu-toggle{display:inline-flex;flex:0 0 auto;justify-content:center;min-width:60px;min-height:44px;margin:0;padding:0 6px;font-size:13px;}
+ .header .nav-panel{position:absolute;inset:100% 0 auto;height:calc(100dvh - var(--header));box-sizing:border-box;padding:16px max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid #d4d5e14d;animation:mobile-menu-glass .3s ease both;}
+ .header .nav-panel a{min-height:48px;}
+ .flow-page .flow-panel{scroll-margin-top:0;}
+ @keyframes mobile-menu-glass{from{opacity:0;translate:0 -8px;}to{opacity:1;translate:0 0;}}
+}
+@media(max-width:1000px) and (prefers-reduced-motion:reduce){.header .nav-panel{animation:none;}}
+

@@ -16,10 +16,12 @@ export function Header() {
     useEffect(() => {
         const header = document.getElementById('site-header');
         if (!header) return;
-        const measure = () => document.documentElement.style.setProperty('--actual-header', `${header.getBoundingClientRect().height}px`);
+        const bar = header.querySelector<HTMLElement>('.header-bar') ?? header;
+        const measure = () => document.documentElement.style.setProperty('--actual-header', `${(window.innerWidth <= 1000 ? bar : header).getBoundingClientRect().height}px`);
         measure();
         const observer = new ResizeObserver(measure);
         observer.observe(header);
+        observer.observe(bar);
         return () => { observer.disconnect(); document.documentElement.style.removeProperty('--actual-header'); };
     }, []);
     useEffect(() => {
