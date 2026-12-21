@@ -45,7 +45,11 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   let disposed=false,raf=0,last=0,lastDraw=0,targetScroll=scrollY;
   let bufferedOnce=false;
   const webm=!!bg.canPlayType('video/webm; codecs="vp9"');
-  bg.src=asset(`${rootPath}${name}-balanced.${webm?"webm":"mp4"}`)+mediaRevision;
+  const mobileVideo=window.innerWidth<=1000;
+  bg.muted=true;bg.defaultMuted=true;bg.playsInline=true;
+  bg.setAttribute('muted','');bg.setAttribute('playsinline','');bg.setAttribute('webkit-playsinline','');
+  bg.autoplay=!reduced;
+  bg.src=asset(`${rootPath}${name}-balanced.${mobileVideo?'mp4':webm?'webm':'mp4'}`)+mediaRevision;
   const backgroundFallback=()=>{if(bg.currentSrc.includes('.webm')){bg.src=asset(`${rootPath}${name}-balanced.mp4`)+mediaRevision;bg.load();}};
   bg.addEventListener("error",backgroundFallback);
   if(!reduced)bg.load();
@@ -81,6 +85,10 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const videos=[bg,isolated];
   const playPending=new WeakSet<HTMLVideoElement>();
   const play=(v:HTMLVideoElement)=>{if(v.paused&&!playPending.has(v)){playPending.add(v);void v.play().catch(()=>{}).finally(()=>playPending.delete(v));}};
+  const startMobile=()=>{if(mobileVideo&&!reduced&&!pausedRef.current)play(bg);};
+  bg.addEventListener('loadeddata',startMobile);bg.addEventListener('canplay',startMobile);
+  window.addEventListener('pointerdown',startMobile,{passive:true});
+  window.addEventListener('touchstart',startMobile,{passive:true});
   const loadOrb=()=>{
    if(disposed||reduced||sourceAssigned||(!bufferedOnce&&hero.getBoundingClientRect().bottom>0))return;
    sourceAssigned=true;
@@ -223,7 +231,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    raf=requestAnimationFrame(tick);
   }
   if(!reduced){videos.forEach(v=>{v.muted=true;v.playsInline=true;});raf=requestAnimationFrame(tick);}else{videos.forEach(v=>v.pause());wrapper.dataset.ready="false";}
-  return()=>{aboutOrbit.dispose();disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',invalidate);document.fonts?.removeEventListener('loadingdone',invalidate);ScrollTrigger.removeEventListener('refresh',invalidate);window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("playing",ready);bg.removeEventListener("error",backgroundFallback);isolated.removeEventListener("error",fallback);videos.forEach(v=>v.pause());isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;};
+  return()=>{bg.removeEventListener("loadeddata",startMobile);bg.removeEventListener("canplay",startMobile);window.removeEventListener("pointerdown",startMobile);window.removeEventListener("touchstart",startMobile);aboutOrbit.dispose();disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',invalidate);document.fonts?.removeEventListener('loadingdone',invalidate);ScrollTrigger.removeEventListener('refresh',invalidate);window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("playing",ready);bg.removeEventListener("error",backgroundFallback);isolated.removeEventListener("error",fallback);videos.forEach(v=>v.pause());isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;};
  },[mobile,vertical,reduced]);
  return <>
   <div ref={layer} className="video-flight" aria-hidden="true" data-ready="false" data-background="original">
@@ -233,4 +241,5 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   {!import.meta.env.SSR&&!reduced?createPortal(<canvas ref={orb} className="flight-orb" aria-hidden="true"/>,document.body):null}
  </>;
 }
+
 
