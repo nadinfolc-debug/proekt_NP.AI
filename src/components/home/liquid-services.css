@@ -101,3 +101,18 @@
  .liquid-services .service-glass{color:#F4F1F8;background:linear-gradient(#0d0c14e8,#0d0c14e8) padding-box,var(--rim-gradient) border-box;}
  .liquid-services .service-glass:hover,.liquid-services .service-glass:focus-visible{background:linear-gradient(#62508fe6,#62508fe6) padding-box,var(--rim-gradient-strong) border-box;}
 }
+/* Mobile service layout only; background artwork remains untouched. */
+@media(max-width:1000px){
+ .flow-page .section.flow-help.liquid-services{height:auto;min-height:calc(100svh - var(--actual-header,var(--header)));padding:24px 0;display:flex;flex-direction:column;}
+ .flow-page .liquid-services .services-heading{position:relative;inset:auto;padding:0 16px 16px;width:100%;box-sizing:border-box;}
+ .flow-page .liquid-services .services-heading h2{font-size:clamp(28px,7vw,38px);margin:0 0 8px;}
+ .flow-page .liquid-services .services-heading p{font-size:14px;line-height:1.4;margin:0 auto;max-width:480px;}
+ .flow-page .liquid-services .services-art{position:relative;inset:auto;height:auto;aspect-ratio:auto;width:100%;margin:auto 0;}
+ .flow-page .liquid-services .services-exhibits{position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);column-gap:12px;row-gap:18px;padding:0 14px;margin:0;}
+ .flow-page .liquid-services .service-exhibit{position:relative;inset:auto;translate:none;display:grid;grid-template-rows:clamp(104px,16svh,150px) 1fr;align-items:stretch;justify-items:center;width:100%;height:auto;min-width:0;cursor:pointer;}
+ .flow-page .liquid-services .service-object{position:relative;inset:auto;flex:none;width:100%;height:100%;aspect-ratio:auto;padding:0;min-height:44px;}
+ .flow-page .liquid-services .service-icon{width:100%;height:100%;object-fit:contain;transition:transform .3s ease,filter .3s ease;}
+ .flow-page .liquid-services .service-glass{inset:auto;translate:none;width:100%;max-width:100%;min-height:58px;height:100%;margin:0;padding:8px 6px;font-family:var(--font);font-size:13px;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;justify-content:center;}
+ .flow-page .liquid-services .service-exhibit:active .service-icon{transform:scale(1.03);filter:drop-shadow(0 0 10px #B5A4F580);}
+}
+@media(max-width:1000px) and (prefers-reduced-motion:reduce){.flow-page .liquid-services .service-icon{transition:none;}}

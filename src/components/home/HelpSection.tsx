@@ -53,7 +53,7 @@ export function HelpSection() {
    <div className="services-orbit-lines" aria-hidden="true"><span /><span /><span /></div>
    <span className="services-orbit-center" aria-hidden="true"/>
    <ul className="services-exhibits">
-    {t(helpBlocks.map((block, index) => <li key={block.n} className={`service-exhibit service-exhibit--${index + 1}`} data-glowing={hovered === index}>
+    {t(helpBlocks.map((block, index) => <li key={block.n} className={`service-exhibit service-exhibit--${index + 1}`} data-glowing={hovered === index} onClick={event => { if(window.innerWidth<=1000 && !(event.target as Element).closest('button')) open(index); }}>
      <button className="service-object" type="button" aria-label={t(`Подробнее: ${block.title}`)} aria-haspopup="dialog" onClick={() => open(index)} onMouseEnter={() => setHovered(index)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(index)} onBlur={() => setHovered(null)}><img className="service-icon" src={asset(`media/liquid-services/service-${index + 1}.webp`)} alt={t("")} loading="lazy" decoding="async"/></button>
      <button className="hero-channel service-glass" type="button" aria-haspopup="dialog" onClick={() => open(index)} onMouseEnter={() => setHovered(index)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(index)} onBlur={() => setHovered(null)}>{t(block.title)}</button>
     </li>))}
