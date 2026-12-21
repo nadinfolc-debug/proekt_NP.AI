@@ -49,7 +49,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   bg.muted=true;bg.defaultMuted=true;bg.playsInline=true;
   bg.setAttribute('muted','');bg.setAttribute('playsinline','');bg.setAttribute('webkit-playsinline','');
   bg.autoplay=!reduced;
-  bg.src=asset(`${rootPath}${name}-balanced.${mobileVideo?'mp4':webm?'webm':'mp4'}`)+mediaRevision;
+  bg.src=asset(mobileVideo?`${rootPath}mobile-lite.mp4`:`${rootPath}${name}-balanced.${webm?'webm':'mp4'}`)+mediaRevision;
   const backgroundFallback=()=>{if(bg.currentSrc.includes('.webm')){bg.src=asset(`${rootPath}${name}-balanced.mp4`)+mediaRevision;bg.load();}};
   bg.addEventListener("error",backgroundFallback);
   if(!reduced)bg.load();
@@ -59,7 +59,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   sourcePacked=!supportsAlpha;
   isolated.loop=true;isolated.muted=true;isolated.playsInline=true;isolated.preload=reduced?"none":"auto";
   isolated.setAttribute("playsinline","");
-  const size=256;
+  const size=mobileVideo?128:256;
   const probe=document.createElement("canvas");probe.width=probe.height=1;
   const probeContext=probe.getContext("2d",{willReadFrequently:true})!;
   const packed=document.createElement("canvas");packed.width=size*2;packed.height=size;
@@ -114,6 +114,8 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   }
   function tick(now:number){
    raf=0;if(disposed||document.hidden)return;
+   // Native video plays independently; mobile canvas/layout work needs only 20fps.
+   if(mobileVideo&&last&&now-last<50){raf=requestAnimationFrame(tick);return;}
    const dt=last?Math.min((now-last)/1000,.05):.016;last=now;
    const bounds=hero.getBoundingClientRect(),h=innerHeight,w=innerWidth;
    const backgroundVisible=bounds.bottom>0&&bounds.top<h;
@@ -132,12 +134,13 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    const travel=Math.max(0,currentScroll-layout.start);
    const contact=document.getElementById("discuss"),contactTop=contact?.getBoundingClientRect().top??h*10;
    const orbVisible=travel>.5&&(w>1000?contactTop> -h:contactTop>h*.15);
+   if(mobileVideo&&!orbVisible&&orb.current)orb.current.style.opacity='0';
    if(orbVisible)loadOrb();
    const shouldPause=pausedRef.current||reduced;
    if(shouldPause){if(!wasPaused)videos.forEach(v=>v.pause());}
    else{if(backgroundVisible&&(w<=1000?bg.readyState>=2:bufferedOnce)){play(bg);}else{bg.pause();}if(orbVisible&&sourceAssigned){play(isolated);}else{isolated.pause();}}
    wasPaused=shouldPause;
-   if(!reduced&&tracks&&ctx&&orb.current){
+   if(!reduced&&tracks&&ctx&&orb.current&&(!mobileVideo||orbVisible)){
     const track=tracks[name],a=anchor(track,bg.currentTime);
     const scale=Math.max(bounds.width/track.width,bounds.height/track.height);
     // Match the top-aligned cover crop, preserving her head without letterboxing.
