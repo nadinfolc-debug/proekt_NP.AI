@@ -55,7 +55,7 @@ export function Header() {
         return () => window.removeEventListener("scroll", syncActive);
     }, [location.pathname]);
     useEffect(() => {
-        const media = window.matchMedia("(min-width: 981px)");
+        const media = window.matchMedia("(min-width: 1001px)");
         const onChange = () => {
             if (media.matches)
                 setOpen(false);

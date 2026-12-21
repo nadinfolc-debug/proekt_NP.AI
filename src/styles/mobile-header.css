@@ -1,4 +1,7 @@
 @media(max-width:1000px){
+ .header{overflow:visible;isolation:isolate;}
+ .header .header-bar{position:relative;z-index:45;}
+ .header .menu-toggle{position:relative;z-index:46;pointer-events:auto;touch-action:manipulation;}
  html:root {--header:calc(60px + env(safe-area-inset-top,0px));scroll-padding-top:var(--actual-header,var(--header));}
  .header,.header.is-solid,.header.is-over-hero,.header.is-menu-open{height:var(--header);padding:0;box-sizing:border-box;min-height:0;inset:0 0 auto;display:block;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #d4d5e14d;}
  .header .header-bar,.header.is-menu-open .header-bar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px;width:100%;height:var(--header);min-height:0;box-sizing:border-box;padding:env(safe-area-inset-top,0px) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));}
