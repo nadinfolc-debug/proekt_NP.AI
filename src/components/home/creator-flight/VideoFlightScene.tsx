@@ -5,6 +5,7 @@ import {getGsap} from '../../../lib/gsap';
 import {aboutFlightPose,flightLayout,flightPose} from './flight-motion';
 import "./video-flight.css";
 import { createAboutOrbit } from './about-orbit';
+import { createFaqOrbit } from './faq-orbit';
 
 type Track={width:number;height:number;duration:number;samples:number[][]};
 type Tracks={desktop:Track;mobile:Track};
@@ -64,6 +65,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   if(orb.current){orb.current.width=orb.current.height=size;}
   let currentScroll=scrollY,layoutDirty=true;
   const aboutOrbit=createAboutOrbit();
+  const faqOrbit=createFaqOrbit();
   let projectAlpha=1;
   let orbitProgress=0;
   const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services'),about=document.querySelector<HTMLElement>('.flow-about');
@@ -185,6 +187,11 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
      currentX=passage.x;currentY=passage.y;currentR=passage.r;
      occlusion=aboutOrbit.update(about,{x:currentX,y:currentY,r:currentR},now,w,h);
      currentX=occlusion.pose.x;currentY=occlusion.pose.y;currentR=occlusion.pose.r;
+    }
+    const faq=document.querySelector<HTMLElement>('.flow-faq');
+    if(w>1000&&faq){
+     const next=faqOrbit(faq,{x:currentX,y:currentY,r:currentR},now,w,h);
+     currentX=next.x;currentY=next.y;currentR=next.r;
     }
     // The original sphere stays in her hands. A separate glass sphere emerges on scroll.
     const separation=Math.hypot(currentX-handX,currentY-handY)/Math.max(1,handR,currentR);
