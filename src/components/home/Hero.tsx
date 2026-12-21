@@ -8,6 +8,8 @@ export function Hero() {
     useLanguage();
     const titleWordCount = heroCopy.titleLines.reduce((count, line) => count + t(line).split(" ").length, 0);
     const reduced = usePrefersReducedMotion();
+    const [mobileHero,setMobileHero] = useState(false);
+    useEffect(()=>{const media=matchMedia('(max-width:1000px)');const sync=()=>setMobileHero(media.matches);sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync);},[]);
     const [playing, setPlaying] = useState(true);
     const toggle = () => {
         // Mobile browsers may require play() directly inside the user gesture.
@@ -26,6 +28,7 @@ export function Hero() {
         <div className="hero-intro">
           <h1 id="hero-title" className="hero-type-title hero-creator-title">
             {t(heroCopy.titleLines.map((line, index) => <span key={line} className={`hero-title-line hero-title-line--${index + 1}`}>{t(t(line).split(" ").map((word, wordIndex) => {
+        if(mobileHero && index===1 && wordIndex===0) word=word.charAt(0).toLowerCase()+word.slice(1);
         const order = heroCopy.titleLines.slice(0, index).reduce((count, text) => count + text.split(" ").length, 0) + wordIndex;
         return <span key={`${word}-${wordIndex}`}><span className="hero-title-word" style={{ "--word-delay": `${order * .17}s` } as CSSProperties}>{t(word)}</span>{t(" ")}</span>;
     }))}</span>))}

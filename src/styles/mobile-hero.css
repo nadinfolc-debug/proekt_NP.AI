@@ -21,3 +21,4 @@
  .flow-hero .hero-pause-icon{display:block;width:20px;height:20px;}
 }
 @media(max-width:1000px){.flow-page .flow-hero .hero-intro::before{filter:none;}}
+@media(max-width:1000px){.flow-page .flow-hero .hero-actions>a{animation-duration:12s;--rim-glow:0 0 10px #b5a4f526;--rim-gradient:conic-gradient(from var(--rim-angle),#d4d5e133 0% 72%,#cec3ff66 84%,#f4f1f899 88%,#d4d5e133 100%);}}

@@ -49,7 +49,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   bg.muted=true;bg.defaultMuted=true;bg.playsInline=true;
   bg.setAttribute('muted','');bg.setAttribute('playsinline','');bg.setAttribute('webkit-playsinline','');
   bg.autoplay=!reduced;
-  bg.src=asset(mobileVideo?`${rootPath}mobile-lite.mp4`:`${rootPath}${name}-balanced.${webm?'webm':'mp4'}`)+mediaRevision;
+  bg.src=asset(mobileVideo?`${rootPath}mobile-medium.mp4`:`${rootPath}${name}-balanced.${webm?'webm':'mp4'}`)+mediaRevision;
   const backgroundFallback=()=>{if(bg.currentSrc.includes('.webm')){bg.src=asset(`${rootPath}${name}-balanced.mp4`)+mediaRevision;bg.load();}};
   bg.addEventListener("error",backgroundFallback);
   if(!reduced)bg.load();
