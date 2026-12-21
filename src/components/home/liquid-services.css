@@ -58,6 +58,14 @@
 .liquid-services .service-glass{color:#F4F1F8;background:linear-gradient(#0d0c14b8,#0d0c14b8) padding-box,var(--rim-gradient) border-box;text-shadow:0 1px 3px #0d0c1480;}
 .liquid-services .service-glass:hover,.liquid-services .service-glass:focus-visible{background:linear-gradient(#0d0c14c2,#0d0c14c2) padding-box,var(--rim-gradient-strong) border-box;}/* LIQUID ORBIT desktop composition; smaller layouts retain the existing grid. */
 .services-orbit-lines,.services-orbit-center{display:none;}
+@media(max-width:1000px){
+ .flow-page .section.flow-help.liquid-services{isolation:isolate;background:transparent;box-shadow:none;border-radius:0;}
+ html[data-theme] .flow-page .section.flow-help.liquid-services{box-shadow:none;}
+ .flow-page .liquid-services>picture{position:absolute;inset:0;display:block;pointer-events:none;z-index:-1;}
+ .flow-page .liquid-services .services-composition{width:100%;height:100%;object-fit:fill;opacity:1;filter:none;}
+ .flow-page .liquid-services::before,.flow-page .liquid-services::after,.flow-page .liquid-services .services-heading::before{display:none;}
+ .flow-page .liquid-services .services-heading,.flow-page .liquid-services .services-art{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;}
+}
 @media(min-width:1001px){
  .liquid-services .services-orbit-center{display:block;position:absolute;left:50%;top:61%;width:0;height:0;pointer-events:none;}
  .liquid-services .services-orbit-lines{display:block;position:absolute;inset:0;pointer-events:none;}

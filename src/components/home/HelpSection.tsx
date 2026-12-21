@@ -47,7 +47,7 @@ export function HelpSection() {
         return () => { document.body.style.overflow = previous; siblings.forEach((node, index) => { node.inert = previousInert[index]; }); document.removeEventListener('keydown', key); returnFocus.current?.focus({ preventScroll: true }); };
     }, [selected]);
     return <section id={sectionId} className="section help flow-panel flow-help liquid-services" aria-labelledby="help-title">
-  <picture><source media="(min-width:1001px)" srcSet={asset('media/liquid-projects/background.webp')}/><img className="services-composition" src={asset('media/liquid-services/background.webp')} alt={t("")} width={1670} height={942} loading="lazy" decoding="async"/></picture>
+  <picture><source media="(min-width:1001px)" srcSet={asset('media/liquid-projects/background.webp')}/><source media="(max-width:1000px)" srcSet={asset('media/liquid-services/mobile-background.png')}/><img className="services-composition" src={asset('media/liquid-services/background.webp')} alt={t("")} width={1670} height={942} loading="lazy" decoding="async"/></picture>
   <div className="services-heading container"><h2 id="help-title">{t("\u0423\u0441\u043B\u0443\u0433\u0438")}</h2><p><span className="services-subtitle-line">{t("\u0421\u043E\u0437\u0434\u0430\u044E \u0446\u0438\u0444\u0440\u043E\u0432\u044B\u0435 \u0440\u0435\u0448\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430,")}</span>{t(' ')}<span className="services-subtitle-line">{t("\u0431\u0440\u0435\u043D\u0434\u043E\u0432 \u0438 \u043B\u0438\u0447\u043D\u044B\u0445 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432")}</span></p></div>
   <div className="services-art">
    <div className="services-orbit-lines" aria-hidden="true"><span /><span /><span /></div>
