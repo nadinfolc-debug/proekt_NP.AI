@@ -4,6 +4,7 @@ import {asset} from "../../../lib/asset";
 import {getGsap} from '../../../lib/gsap';
 import {aboutFlightPose,flightLayout,flightPose} from './flight-motion';
 import "./video-flight.css";
+import { createAboutOrbit } from './about-orbit';
 
 type Track={width:number;height:number;duration:number;samples:number[][]};
 type Tracks={desktop:Track;mobile:Track};
@@ -62,6 +63,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const ctx=orb.current?.getContext("2d");
   if(orb.current){orb.current.width=orb.current.height=size;}
   let currentScroll=scrollY,layoutDirty=true;
+  const aboutOrbit=createAboutOrbit();
   let projectAlpha=1,lastCard:Element|null=null,reactionAt=-10000;
   let orbitProgress=0;
   const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services'),about=document.querySelector<HTMLElement>('.flow-about');
@@ -183,10 +185,13 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
       }
      }
     }
+    let occlusion:ReturnType<typeof aboutOrbit.update>|null=null;
     if(w>1000&&about){
      const rect=about.getBoundingClientRect(),lag=scrollY-currentScroll;
      const passage=aboutFlightPose({x:currentX,y:currentY,r:currentR},{right:rect.right,top:rect.top+lag,bottom:rect.bottom+lag,width:rect.width},w,h);
      currentX=passage.x;currentY=passage.y;currentR=passage.r;
+     occlusion=aboutOrbit.update(about,{x:currentX,y:currentY,r:currentR},now,w,h);
+     currentX=occlusion.pose.x;currentY=occlusion.pose.y;currentR=occlusion.pose.r;
     }
     // The original sphere stays in her hands. A separate glass sphere emerges on scroll.
     const separation=Math.hypot(currentX-handX,currentY-handY)/Math.max(1,handR,currentR);
@@ -200,13 +205,14 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
      lastDraw=now;ctx.clearRect(0,0,size,size);ctx.globalCompositeOperation="source-over";
      if(!alphaChecked&&!sourcePacked){probeContext.clearRect(0,0,1,1);probeContext.drawImage(isolated,0,0,1,1,0,0,1,1);alphaChecked=true;if(probeContext.getImageData(0,0,1,1).data[3]>32)fallback();}
      if(isolated.readyState>=2)ctx.drawImage(isolatedFrame(),0,0,size,size);
+     if(occlusion?.behind&&occlusion.portrait?.complete){const r=occlusion.portrait.getBoundingClientRect();ctx.globalCompositeOperation='destination-out';ctx.drawImage(occlusion.portrait,(r.left-currentX+currentR)/currentR/2*size,(r.top-currentY+currentR)/currentR/2*size,r.width/currentR/2*size,r.height/currentR/2*size);}
      ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
     }
    }
    raf=requestAnimationFrame(tick);
   }
   if(!reduced){videos.forEach(v=>{v.muted=true;v.playsInline=true;});raf=requestAnimationFrame(tick);}else{videos.forEach(v=>v.pause());wrapper.dataset.ready="false";}
-  return()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',invalidate);document.fonts?.removeEventListener('loadingdone',invalidate);ScrollTrigger.removeEventListener('refresh',invalidate);window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("playing",ready);bg.removeEventListener("error",backgroundFallback);isolated.removeEventListener("error",fallback);videos.forEach(v=>v.pause());isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;};
+  return()=>{aboutOrbit.dispose();disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',invalidate);document.fonts?.removeEventListener('loadingdone',invalidate);ScrollTrigger.removeEventListener('refresh',invalidate);window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);bg.removeEventListener("playing",ready);bg.removeEventListener("error",backgroundFallback);isolated.removeEventListener("error",fallback);videos.forEach(v=>v.pause());isolated.removeAttribute("src");isolated.load();delete hero.dataset.videoFlight;};
  },[mobile,vertical,reduced]);
  return <>
   <div ref={layer} className="video-flight" aria-hidden="true" data-ready="false" data-background="original">
@@ -216,3 +222,4 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   {!import.meta.env.SSR&&!reduced?createPortal(<canvas ref={orb} className="flight-orb" aria-hidden="true"/>,document.body):null}
  </>;
 }
+

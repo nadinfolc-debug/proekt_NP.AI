@@ -16,3 +16,6 @@
  pointer-events:none;will-change:transform;contain:layout style;isolation:isolate;
 }
 @media(prefers-reduced-motion:reduce){.flight-orb{display:none;}}
+
+@media(min-width:1001px){.about-bio-stats li{filter:drop-shadow(0 0 calc(var(--sphere-light,0)*16px) #B5A4F580);}.about-bio-stats strong{text-shadow:0 0 calc(var(--sphere-light,0)*14px) #F4F1F8;}}
+
