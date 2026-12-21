@@ -50,8 +50,9 @@ export function Hero() {
             </a>)))}
         </div>
       </div>
-      {t(reduced ? null : (<button type="button" className="hero-pause" onClick={toggle} aria-pressed={playing}>
-          {t(playing ? "Пауза" : "Запустить ролик")}
+      {t(reduced ? null : (<button type="button" className="hero-pause" onClick={toggle} aria-pressed={playing} aria-label={t(playing ? "Пауза" : "Запустить ролик")}>
+          <span className="hero-pause-label">{t(playing ? "Пауза" : "Запустить ролик")}</span>
+          <svg className="hero-pause-icon" viewBox="0 0 24 24" aria-hidden="true">{playing ? <><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></> : <path d="m8 5 11 7-11 7Z" fill="currentColor"/>}</svg>
         </button>))}
     </section>);
 }
