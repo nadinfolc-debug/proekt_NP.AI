@@ -7,6 +7,7 @@ import "./video-flight.css";
 import { createAboutOrbit } from './about-orbit';
 import { createFaqOrbit } from './faq-orbit';
 import { createReviewsOrbit } from './reviews-orbit';
+import { createContactOrbit } from './contact-orbit';
 
 type Track={width:number;height:number;duration:number;samples:number[][]};
 type Tracks={desktop:Track;mobile:Track};
@@ -68,6 +69,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const aboutOrbit=createAboutOrbit();
   const faqOrbit=createFaqOrbit();
   const reviewsOrbit=createReviewsOrbit();
+  const contactOrbit=createContactOrbit();
   let projectAlpha=1;
   let orbitProgress=0;
   const slot=hero.parentElement!,services=document.querySelector<HTMLElement>('.liquid-services'),about=document.querySelector<HTMLElement>('.flow-about');
@@ -121,7 +123,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
    if(Math.abs(currentScroll-targetScroll)<.05)currentScroll=targetScroll;
    const travel=Math.max(0,currentScroll-layout.start);
    const contact=document.getElementById("discuss"),contactTop=contact?.getBoundingClientRect().top??h*10;
-   const orbVisible=travel>.5&&contactTop>h*.15;
+   const orbVisible=travel>.5&&(w>1000?contactTop> -h:contactTop>h*.15);
    if(orbVisible)loadOrb();
    const shouldPause=pausedRef.current||reduced;
    if(shouldPause){if(!wasPaused)videos.forEach(v=>v.pause());}
@@ -200,10 +202,12 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
      const next=reviewsOrbit(reviews,{x:currentX,y:currentY,r:currentR},now,w,h);
      currentX=next.x;currentY=next.y;currentR=next.r;
     }
+    const finale=w>1000&&contact?contactOrbit(contact,{x:currentX,y:currentY,r:currentR},now,w,h):null;
+    if(finale?.active){currentX=finale.pose.x;currentY=finale.pose.y;currentR=finale.pose.r;}
     // The original sphere stays in her hands. A separate glass sphere emerges on scroll.
     const separation=Math.hypot(currentX-handX,currentY-handY)/Math.max(1,handR,currentR);
     const handoff=isolated.readyState>=2?smooth(.15,.85,separation)*smooth(0,.18,pose.departure):0;
-    const fadeBeforeForm=smooth(h*.15,h*.85,contactTop);
+    const fadeBeforeForm=finale?.active?finale.alpha:smooth(h*.15,h*.85,contactTop);
     orb.current.style.opacity=String(handoff*fadeBeforeForm*mix(1,projectAlpha,projectWeight));
     orb.current.style.width=orb.current.style.height=`${currentR*2}px`;
     orb.current.style.transform=`translate3d(${currentX-currentR}px,${currentY-currentR}px,0)`;
