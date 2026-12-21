@@ -147,7 +147,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
      const projects=document.querySelector<HTMLElement>('.liquid-projects');
      const center=services.querySelector<HTMLElement>('.services-orbit-center');
      if(projects&&center){
-      const pr=projects.getBoundingClientRect(),sr=services.getBoundingClientRect(),cr=center.getBoundingClientRect();
+      const pr=projects.getBoundingClientRect(),sr=services.getBoundingClientRect();
       const lag=scrollY-currentScroll,header=document.getElementById('site-header')?.getBoundingClientRect().bottom??52;
       const progress=smooth(h,header,pr.top+lag);
       orbitProgress+=Math.max(-dt/(2.3/.7/.75),Math.min(dt/(2.3/.7/.75),progress-orbitProgress));
@@ -163,8 +163,8 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
        const left=pr.left+32+flightR;
        const top=Math.max(header+flightR+16,pr.top+lag+flightR+16);
        const bottom=Math.min(h-flightR-40,pr.bottom+lag-flightR-40);
-       const startY=cr.top+lag;
-       const points=[{x:cr.left,y:startY},{x:w*.42,y:top},{x:left+flightR,y:top+flightR*.5},{x:left,y:mix(top,bottom,.55)},{x:left+flightR*.6,y:bottom-flightR*.2},{x:w*.48,y:bottom},{x:endX,y:endY}];
+       const startY=top;
+       const points=[{x:w*.58,y:startY},{x:w*.42,y:top+flightR*.35},{x:left+flightR,y:top+flightR*.7},{x:left,y:mix(top,bottom,.55)},{x:left+flightR*.6,y:bottom-flightR*.2},{x:w*.48,y:bottom},{x:endX,y:endY}];
        const t=orbitProgress*orbitProgress*(3-2*orbitProgress);
        const segment=Math.min(points.length-2,Math.floor(t*(points.length-1)));
        const k=t*(points.length-1)-segment;
@@ -179,7 +179,7 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
      }
     }
     let occlusion:ReturnType<typeof aboutOrbit.update>|null=null;
-    if(w>1000&&about){
+    if(w>1000&&about&&about.getBoundingClientRect().top<innerHeight*.7){
      const rect=about.getBoundingClientRect(),lag=scrollY-currentScroll;
      const passage=aboutFlightPose({x:currentX,y:currentY,r:currentR},{right:rect.right,top:rect.top+lag,bottom:rect.bottom+lag,width:rect.width},w,h);
      currentX=passage.x;currentY=passage.y;currentR=passage.r;
