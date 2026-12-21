@@ -1,5 +1,6 @@
 @media(max-width:1000px){
  .header{overflow:visible;isolation:isolate;}
+ .header.is-menu-open{backdrop-filter:none;-webkit-backdrop-filter:none;}
  .header .header-bar{position:relative;z-index:45;}
  .header .menu-toggle{position:relative;z-index:46;pointer-events:auto;touch-action:manipulation;}
  html:root {--header:calc(60px + env(safe-area-inset-top,0px));scroll-padding-top:var(--actual-header,var(--header));}

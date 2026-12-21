@@ -53,6 +53,23 @@ export default function VideoFlightScene({paused}:{paused:boolean}){
   const backgroundFallback=()=>{if(bg.currentSrc.includes('.webm')){bg.src=asset(`${rootPath}${name}-balanced.mp4`)+mediaRevision;bg.load();}};
   bg.addEventListener("error",backgroundFallback);
   if(!reduced)bg.load();
+  // Phones use only the native video decoder: no tracking fetch, second video,
+  // canvas alpha decoding or perpetual layout/animation loop.
+  if(mobileVideo){
+   let visible=true;
+   const sync=()=>{
+    if(!visible||document.hidden||pausedRef.current||reduced||document.body.style.overflow==='hidden')bg.pause();
+    else void bg.play().catch(()=>{});
+   };
+   const playing=()=>{wrapper.dataset.ready='true';};
+   const view=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.05});view.observe(hero);
+   const menu=new MutationObserver(sync);menu.observe(document.body,{attributes:true,attributeFilter:['style']});
+   bg.addEventListener('loadeddata',sync);bg.addEventListener('playing',playing);
+   document.addEventListener('visibilitychange',sync);
+   window.addEventListener('touchstart',sync,{passive:true});
+   if(orb.current)orb.current.style.opacity='0';
+   return()=>{view.disconnect();menu.disconnect();bg.pause();bg.removeEventListener('loadeddata',sync);bg.removeEventListener('playing',playing);bg.removeEventListener('error',backgroundFallback);document.removeEventListener('visibilitychange',sync);window.removeEventListener('touchstart',sync);};
+  }
   let tracks:Tracks|null=null,wasPaused=true,sourcePacked=false,alphaChecked=false,sourceAssigned=false;
   const isolated=document.createElement("video");
   const supportsAlpha=!!isolated.canPlayType('video/webm; codecs="vp9"');

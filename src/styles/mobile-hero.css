@@ -1,5 +1,8 @@
 .hero-pause-icon{display:none;}
 @media(max-width:1000px){
+ .flight-orb{display:none;}
+ .flow-hero .hero-intro::before{filter:none;}
+ .flow-hero .hero-actions a{backdrop-filter:none;-webkit-backdrop-filter:none;}
  .flow-hero .video-flight{top:var(--actual-header,var(--header));bottom:0;height:auto;}
  .flow-hero .video-flight .flight-background,.flow-hero .video-flight .flight-still,.flow-hero .video-flight .flight-still img{object-fit:cover;object-position:center top;}
  .flow-page .flow-hero .hero-content{text-align:center;padding-inline:20px;padding-bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 56px));}
@@ -17,3 +20,4 @@
  .flow-hero .hero-pause-label{display:none;}
  .flow-hero .hero-pause-icon{display:block;width:20px;height:20px;}
 }
+@media(max-width:1000px){.flow-page .flow-hero .hero-intro::before{filter:none;}}
