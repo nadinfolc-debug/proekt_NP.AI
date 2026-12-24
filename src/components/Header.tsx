@@ -14,6 +14,7 @@ export function Header() {
     const [mobileHidden, setMobileHidden] = useState(false);
     const [activeSection, setActiveSection] = useState<string>("");
     const buttonRef = useRef<HTMLButtonElement>(null);
+    const navigationUntilRef = useRef(0);
     useEffect(() => {
         const header = document.getElementById('site-header');
         if (!header) return;
@@ -120,10 +121,13 @@ export function Header() {
     useEffect(() => {
         const media = window.matchMedia('(max-width:1000px)');
         let anchor = Math.max(0, window.scrollY);
+
+        const onNavigation = () => { navigationUntilRef.current = performance.now() + 1500; setMobileHidden(false); };
+        const onManualScroll = () => { navigationUntilRef.current = 0; };
         const reset = () => { anchor = Math.max(0, window.scrollY); setMobileHidden(false); };
         const onScroll = () => {
             const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
-            if (!media.matches || open || y < 24 || (document.activeElement?.matches(':focus-visible') && document.getElementById('site-header')?.contains(document.activeElement))) {
+            if (!media.matches || open || performance.now() < navigationUntilRef.current || y < 24 || (document.activeElement?.matches(':focus-visible') && document.getElementById('site-header')?.contains(document.activeElement))) {
                 anchor = y;
                 setMobileHidden(false);
                 return;
@@ -135,9 +139,15 @@ export function Header() {
         reset();
         window.addEventListener('scroll', onScroll, { passive:true });
         media.addEventListener('change', reset);
+        window.addEventListener('site:section-navigation', onNavigation);
+        window.addEventListener('touchstart', onManualScroll, {passive:true});
+        window.addEventListener('wheel', onManualScroll, {passive:true});
         return () => {
             window.removeEventListener('scroll', onScroll);
             media.removeEventListener('change', reset);
+            window.removeEventListener('site:section-navigation', onNavigation);
+            window.removeEventListener('touchstart', onManualScroll);
+            window.removeEventListener('wheel', onManualScroll);
         };
     }, [open, location.key]);
     const solid = open || scrolled || location.pathname !== "/";
@@ -199,5 +209,7 @@ export function Header() {
         </div>) : null)}
     </header>);
 }
+
+
 
 

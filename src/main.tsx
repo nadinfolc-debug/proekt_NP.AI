@@ -17,3 +17,4 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 );
+import "./styles/mobile-layout.css";
