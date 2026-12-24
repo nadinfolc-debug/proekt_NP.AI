@@ -61,7 +61,7 @@ export function ProjectsSection() {
         });
     }
     return (<section className="section projects flow-panel flow-projects liquid-projects" id={sectionId} aria-labelledby="projects-title">
-      <picture>{t(!opened && <source media="(min-width:1001px)" srcSet={asset('media/liquid-services/background.webp')}/>)}<img className="projects-liquid-background" src={asset('media/liquid-projects/background.webp')} width={1670} height={942} alt={t("")} loading="lazy" decoding="async"/></picture>
+      <picture>{t(!opened && <source media="(min-width:1001px)" srcSet={asset('media/liquid-services/background.webp')}/>)}<source media="(max-width:1000px)" srcSet={asset('media/liquid-services/mobile-background.png')}/><img className="projects-liquid-background" src={asset('media/liquid-projects/background.webp')} width={1670} height={942} alt={t("")} loading="lazy" decoding="async"/></picture>
       <div className="container gallery-content">
         <header className="gallery-heading">
           <h2 id="projects-title">{t("\u041F\u0440\u043E\u0435\u043A\u0442\u044B")}</h2>

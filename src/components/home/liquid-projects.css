@@ -167,3 +167,8 @@
  .flow-page .liquid-projects .projects-carousel-status{color:#0D0C14;text-shadow:0 1px 6px #f4f1f8cc;}
  .liquid-projects:has(.projects-carousel) .gallery-category:focus-visible,.liquid-projects .projects-carousel-controls button:focus-visible,.liquid-projects .projects-carousel-card:focus-visible{outline-color:#0D0C14;}
 }
+@media(max-width:1000px){
+ .flow-page .section.flow-projects.liquid-projects>picture{position:absolute;inset:0;display:block;z-index:-1;pointer-events:none;}
+ .flow-page .section.flow-projects.liquid-projects>picture>.projects-liquid-background{width:100%;height:100%;aspect-ratio:auto;object-fit:fill;object-position:center;mask-image:none;-webkit-mask-image:none;filter:none;opacity:1;}
+ .flow-page .section.flow-projects.liquid-projects::before{display:none;}
+}
