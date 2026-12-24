@@ -23,3 +23,24 @@
 }
 @media(max-width:1000px) and (prefers-reduced-motion:reduce){.header .nav-panel{animation:none;}}
 
+
+/* Move the entire fixed surface, including its border and shadows, off screen. */
+@media(max-width:1000px) {
+ .header {
+   transform:translate3d(0,0,0);
+   opacity:1;
+   visibility:visible;
+   transition:transform .32s cubic-bezier(.22,.61,.36,1),opacity .24s ease,visibility 0s;
+ }
+ .header.is-mobile-hidden:not(.is-menu-open) {
+   transform:translate3d(0,calc(-100% - 20px),0);
+   opacity:0;
+   visibility:hidden;
+   pointer-events:none;
+   transition:transform .32s cubic-bezier(.22,.61,.36,1),opacity .24s ease,visibility 0s .32s;
+ }
+}
+@media(max-width:1000px) and (prefers-reduced-motion:reduce) {
+ .header,.header.is-mobile-hidden:not(.is-menu-open) {transition:none;}
+}
+

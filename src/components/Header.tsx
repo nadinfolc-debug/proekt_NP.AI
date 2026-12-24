@@ -11,6 +11,7 @@ export function Header() {
     const navigate = useNavigate();
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const [mobileHidden, setMobileHidden] = useState(false);
     const [activeSection, setActiveSection] = useState<string>("");
     const buttonRef = useRef<HTMLButtonElement>(null);
     useEffect(() => {
@@ -116,6 +117,29 @@ export function Header() {
         setOpen(false);
         navigate("/", { state: { scrollTo: section } satisfies ScrollState });
     };
+    useEffect(() => {
+        const media = window.matchMedia('(max-width:1000px)');
+        let anchor = Math.max(0, window.scrollY);
+        const reset = () => { anchor = Math.max(0, window.scrollY); setMobileHidden(false); };
+        const onScroll = () => {
+            const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+            if (!media.matches || open || y < 24 || (document.activeElement?.matches(':focus-visible') && document.getElementById('site-header')?.contains(document.activeElement))) {
+                anchor = y;
+                setMobileHidden(false);
+                return;
+            }
+            if (Math.abs(y - anchor) < 10) return;
+            setMobileHidden(y > anchor);
+            anchor = y;
+        };
+        reset();
+        window.addEventListener('scroll', onScroll, { passive:true });
+        media.addEventListener('change', reset);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            media.removeEventListener('change', reset);
+        };
+    }, [open, location.key]);
     const solid = open || scrolled || location.pathname !== "/";
     const overHero = location.pathname === "/" && !scrolled && !open;
     return (<header id="site-header" className={[
@@ -123,6 +147,7 @@ export function Header() {
             solid ? "is-solid" : "",
             overHero ? "is-over-hero" : "",
             open ? "is-menu-open" : "",
+            mobileHidden && !open ? "is-mobile-hidden" : "",
         ]
             .filter(Boolean)
             .join(" ")}>
@@ -174,3 +199,5 @@ export function Header() {
         </div>) : null)}
     </header>);
 }
+
+
