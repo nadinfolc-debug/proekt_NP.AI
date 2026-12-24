@@ -23,3 +23,19 @@
 @media(max-width:1000px){.flow-page .flow-hero .hero-intro::before{filter:none;}}
 @media(max-width:1000px){.flow-page .flow-hero .hero-actions>a{animation-duration:12s;--rim-glow:0 0 10px #b5a4f526;--rim-gradient:conic-gradient(from var(--rim-angle),#d4d5e133 0% 72%,#cec3ff66 84%,#f4f1f899 88%,#d4d5e133 100%);}}
 
+
+/* Mobile section backgrounds stay contiguous; entrance motion belongs to content. */
+@media (max-width:1000px) {
+  .flow-page > .flow-slot-projects {padding-bottom:0;}
+  .flow-page > :is(.flow-slot-about,.flow-slot-faq,.flow-slot-reviews,.flow-slot-cta) {
+    margin-top:0;
+    padding-bottom:0;
+    background:#eee5fa;
+  }
+  .flow-page :is(.flow-about,.flow-faq,.flow-reviews,.flow-cta) {
+    position:relative;
+    border-radius:0;
+    box-shadow:none;
+  }
+  html[data-theme] .flow-page :is(.flow-about,.flow-faq,.flow-reviews,.flow-cta) {box-shadow:none;}
+}

@@ -3,7 +3,7 @@ import { getGsap } from "../lib/gsap";
 
 /**
  * Desktop backgrounds stay in document flow; only their foreground rises.
- * Mobile retains its existing sheet animation. Hero/help are not targeted.
+ * Backgrounds remain in document flow on mobile too. Hero/help are not targeted.
  */
 export function FlowRise({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -19,11 +19,9 @@ export function FlowRise({ children }: { children: ReactNode }) {
     const desktop = Boolean(context.conditions?.desktop);
     const tweens = panels.map((panel) => {
       const sticky = getComputedStyle(panel).position === "sticky";
-      // Never translate/fade a desktop background: slot spacing cannot cancel transforms.
-      const target = desktop || sticky
-        ? panel.querySelector<HTMLElement>(":scope > .container, :scope > .about-container") || panel
-        : panel;
-      if (desktop && target === panel) return null;
+      // Never translate or fade a section background; slot spacing cannot cancel transforms.
+      const target = panel.querySelector<HTMLElement>(":scope > .container, :scope > .about-container");
+      if (!target) return null;
 
       return gsap.fromTo(
         target,
@@ -56,3 +54,5 @@ export function FlowRise({ children }: { children: ReactNode }) {
 
   return children;
 }
+
+
